@@ -8595,3 +8595,19 @@ h3,
   opacity: 0;
   transition: opacity 0.3s ease;
 }
+
+.settings-screen:not(.light) .st-back {
+  background: rgba(88, 88, 94, 0.34);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: inset 0 0.6px 0.5px rgba(255, 255, 255, 0.22), inset 0 -0.5px 0.5px rgba(255, 255, 255, 0.06), 0 2px 8px rgba(0, 0, 0, 0.35);
+  color: #f2f2f7;
+}
+
+.settings-screen:not(.light) .st-back::after {
+  opacity: 0.22;
+}
+
+.settings-screen:not(.light) .st-back svg {
+  stroke-width: 2.5;
+}
