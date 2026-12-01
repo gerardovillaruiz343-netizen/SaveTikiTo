@@ -163,6 +163,7 @@
     const home = $("iosHomeScreen");
     if (!appRoot || !screen || !home) return;
     state.isHomeScreenOpen = false;
+    if (hooks.opened) hooks.opened("savetikito");
     appRoot.classList.remove("app-minimized");
     screen.classList.remove("is-home-open");
     home.setAttribute("aria-hidden", "true");
@@ -2978,32 +2979,72 @@
 
     const homeIndicatorBtn = $("homeIndicatorBtn");
     if (homeIndicatorBtn) {
-      let dragStartY = null;
+      let startY = null;
+      let lastY = 0;
+      let holdT = null;
+      let armT = null;
+      let opened = false;
+      let swallow = false;
+      const clearT = () => {
+        clearTimeout(holdT);
+        clearTimeout(armT);
+      };
+      const openSw = () => {
+        if (opened || !hooks.switcher) return;
+        opened = true;
+        hooks.switcher();
+      };
       homeIndicatorBtn.addEventListener("click", () => {
+        if (swallow) {
+          swallow = false;
+          return;
+        }
         if (handleSystemHomeGesture()) return;
         if (!state.isHomeScreenOpen) {
           exitToIosHomeScreen();
         }
       });
       homeIndicatorBtn.addEventListener("pointerdown", (e) => {
-        dragStartY = e.clientY;
-      });
-      homeIndicatorBtn.addEventListener("pointermove", (e) => {
-        if (dragStartY !== null && dragStartY - e.clientY > 18) {
-          dragStartY = null;
-          if (handleSystemHomeGesture()) {
-            return;
-          } else if (!state.isHomeScreenOpen) {
-            exitToIosHomeScreen();
-          }
+        startY = e.clientY;
+        lastY = e.clientY;
+        opened = false;
+        swallow = false;
+        clearT();
+        holdT = setTimeout(openSw, 650);
+        if (homeIndicatorBtn.setPointerCapture) {
+          try {
+            homeIndicatorBtn.setPointerCapture(e.pointerId);
+          } catch (_) {}
         }
       });
-      homeIndicatorBtn.addEventListener("pointerup", () => {
-        dragStartY = null;
+      homeIndicatorBtn.addEventListener("pointermove", (e) => {
+        if (startY === null) return;
+        lastY = e.clientY;
+        if (startY - lastY > 18) {
+          clearTimeout(holdT);
+          clearTimeout(armT);
+          armT = setTimeout(() => {
+            if (startY !== null && startY - lastY > 70) openSw();
+          }, 320);
+        }
       });
-      homeIndicatorBtn.addEventListener("pointercancel", () => {
-        dragStartY = null;
-      });
+      const endDrag = () => {
+        if (startY === null) return;
+        const dy = startY - lastY;
+        startY = null;
+        clearT();
+        if (opened) {
+          swallow = true;
+          return;
+        }
+        if (dy > 18) {
+          swallow = true;
+          if (handleSystemHomeGesture()) return;
+          if (!state.isHomeScreenOpen) exitToIosHomeScreen();
+        }
+      };
+      homeIndicatorBtn.addEventListener("pointerup", endDrag);
+      homeIndicatorBtn.addEventListener("pointercancel", endDrag);
     }
 
     bindPullZone($("pullNotifZone"), "nc");
@@ -4419,6 +4460,7 @@
     const screenEl = $("iphoneScreen");
     if (utilOpenName && utilOpenName !== name) stopUtilSide(utilOpenName);
     utilOpenName = name;
+    if (hooks.opened) hooks.opened(name);
     document.querySelectorAll("#utilApp .util-screen").forEach((s) => s.classList.remove("active"));
     const target = $(def.screenId);
     if (target) target.classList.add("active");
@@ -4895,6 +4937,7 @@
   }
 
   function handleSystemHomeGesture() {
+    if (hooks.home && hooks.home()) return true;
     if (powerOffOpen) {
       closePowerOff();
       return true;
@@ -4932,7 +4975,24 @@
     roaming: false,
     btDevices: { airpods: true, watch: false },
     settingsLight: false,
-    iosVersion: "26.4",
+    iosVersion: "18.6",
+    swNextAt: 0,
+    setupDone: false,
+    accountName: "",
+    accountEmail: "",
+    uiSize: "normal",
+    lang: "en",
+    region: "",
+    gender: "",
+    pinLen: 0,
+    lgBlur: 5,
+    lgAlpha: 0.07,
+    lgSat: 185,
+    lgEdge: 1,
+    lgTheme: "glass",
+    lgTint: "none",
+    lgApplyCC: true,
+    lgApplyNC: true,
     swState: "available",
     swBytes: 0,
     swPrepUntil: 0,
@@ -4943,6 +5003,7 @@
     notifSoundId: "default",
     customSounds: []
   };
+  const hooks = { home: null, switcher: null, opened: null };
 
   const WALLPAPERS = {
     default: { name: "Original", css: "" },
@@ -4984,6 +5045,7 @@
     clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
     reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><polyline points="4 3.5 4 8.5 9 8.5"/></svg>',
     lockScreen: SYS_ICONS.lock,
+    glass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3.2c3.6 4.3 6.4 7.2 6.4 10.6a6.4 6.4 0 0 1-12.8 0C5.6 10.4 8.4 7.5 12 3.2z"/><path d="M9.2 14.2a3 3 0 0 0 2.3 2.4" stroke-linecap="round"/></svg>',
     download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><polyline points="7.5 11.5 12 16 16.5 11.5"/><line x1="6" y1="19.5" x2="18" y2="19.5"/></svg>',
     hand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5A6.5 6.5 0 0 1 4 15.5L3 12a1.5 1.5 0 0 1 2.6-1.4L8 13"/></svg>',
     storage: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="6" rx="2"/><rect x="3" y="13" width="18" height="6" rx="2"/><circle cx="7" cy="8" r="1" fill="currentColor"/><circle cx="7" cy="16" r="1" fill="currentColor"/></svg>'
@@ -5036,6 +5098,8 @@
     $("sbBatteryLevel").classList.toggle("lowpower", prefs.lowPower && !sys.battery.charging);
     $("ccBattIcon").style.filter = prefs.lowPower ? "sepia(1) saturate(8) hue-rotate(5deg)" : "";
     $("settingsScreen").classList.toggle("light", prefs.settingsLight);
+    $("settingsScreen").classList.toggle("ios27", iosAtLeast(27, 0));
+    applyLg();
     const openDef = utilOpenName ? utilRegistry[utilOpenName] : null;
     const light = Boolean(openDef && (openDef.forceLight || (prefs.settingsLight && !openDef.dark)));
     screenEl.classList.toggle("util-light", light);
@@ -5266,11 +5330,132 @@
     refreshSettingsUI();
   }
 
-  const SW_SIZE = 3.2 * 1024 * 1024 * 1024;
+  const LG_TINTS = { none: "", blue: "rgba(10,132,255,0.28)", pink: "rgba(255,55,95,0.26)", green: "rgba(48,209,88,0.24)", orange: "rgba(255,159,10,0.26)", violet: "rgba(191,90,242,0.28)" };
+
+  function swVerNum() {
+    const m = String(prefs.iosVersion).match(/^(\d+)(?:\.(\d+))?/);
+    return m ? [Number(m[1]), Number(m[2] || 0)] : [18, 0];
+  }
+
+  function iosAtLeast(a, b) {
+    const v = swVerNum();
+    return v[0] > a || (v[0] === a && v[1] >= (b || 0));
+  }
+
+  function lgVarsFor(el, on) {
+    if (!el) return;
+    const th = on ? prefs.lgTheme : "glass";
+    const alpha = on ? prefs.lgAlpha : 0.07;
+    let bg = "rgba(255,255,255," + alpha + ")";
+    let fg = "#ffffff";
+    let edge = on ? prefs.lgEdge : 1;
+    if (th === "light") {
+      bg = "rgba(255,255,255," + Math.min(0.92, alpha + 0.45) + ")";
+      fg = "#1c1c1e";
+    } else if (th === "dark") {
+      bg = "rgba(18,18,22," + Math.min(0.92, alpha + 0.4) + ")";
+    } else if (th === "clear") {
+      bg = "rgba(255,255,255," + alpha * 0.35 + ")";
+      edge = edge * 0.55;
+    }
+    const tint = on ? LG_TINTS[prefs.lgTint] || "" : "";
+    el.style.setProperty("--lg-blur", (on ? prefs.lgBlur : 5) + "px");
+    el.style.setProperty("--lg-sat", (on ? prefs.lgSat : 185) + "%");
+    el.style.setProperty("--lg-bg", bg);
+    el.style.setProperty("--lg-fg", fg);
+    el.style.setProperty("--lg-edge", String(edge));
+    el.style.setProperty("--lg-tint", tint || "transparent");
+  }
+
+  function applyLg() {
+    const act = iosAtLeast(27, 1);
+    lgVarsFor($("controlCenter"), act && prefs.lgApplyCC);
+    lgVarsFor($("notifCenter"), act && prefs.lgApplyNC);
+    lgVarsFor($("notifBanner"), act && prefs.lgApplyNC);
+    const pv = document.querySelector(".lg-prev");
+    if (pv) lgVarsFor(pv, true);
+  }
+
+  function setLg(key, value) {
+    prefs[key] = value;
+    savePrefs();
+    applyLg();
+    if (key === "lgTheme" || key === "lgTint" || key === "lgApplyCC" || key === "lgApplyNC") refreshSettingsUI();
+  }
+
+  function resetLg() {
+    Object.assign(prefs, { lgBlur: 5, lgAlpha: 0.07, lgSat: 185, lgEdge: 1, lgTheme: "glass", lgTint: "none", lgApplyCC: true, lgApplyNC: true });
+    savePrefs();
+    applyLg();
+    refreshSettingsUI();
+  }
+
+  function buildLgPreview() {
+    const d = document.createElement("div");
+    d.className = "lg-prev";
+    const wp = document.createElement("div");
+    wp.className = "lg-prev-wp";
+    const card = document.createElement("div");
+    card.className = "lg-glass lg-prev-card";
+    card.innerHTML = '<b>Mensajes</b><span>Así se verá el cristal en tus paneles</span>';
+    const pills = document.createElement("div");
+    pills.className = "lg-prev-pills";
+    for (let i = 0; i < 3; i++) {
+      const p = document.createElement("span");
+      p.className = "lg-glass lg-prev-pill";
+      pills.appendChild(p);
+    }
+    wp.appendChild(card);
+    wp.appendChild(pills);
+    d.appendChild(wp);
+    lgVarsFor(d, true);
+    return d;
+  }
+
+  const SW_T27 = {
+    name: "iOS 27",
+    ver: "27.0",
+    size: 3.2 * 1024 * 1024 * 1024,
+    sizeText: "3,2 GB",
+    desc: "",
+    notes: [
+      ["Siri AI", "Una versión completamente nueva de Siri, más inteligente, con más conocimientos y más capaz."],
+      ["Inteligencia en tus apps", "Nuevas funciones para editar fotos, resumir correos y organizar tareas."],
+      ["Para familias", "Herramientas para que los padres creen experiencias digitales seguras para los niños."],
+      ["Más ágil", "Mejoras de respuesta y animaciones más fluidas en todo el sistema."],
+      ["Liquid Glass", "Centro de control y notificaciones con el nuevo diseño de cristal."],
+      ["Ajustes renovados", "Íconos oscuros con símbolos de color y búsqueda flotante."]
+    ]
+  };
+  const SW_T271 = {
+    name: "iOS 27.1",
+    ver: "27.1",
+    size: 1.1 * 1024 * 1024 * 1024,
+    sizeText: "1,1 GB",
+    desc: "iOS 27.1 trae Liquid Glass personalizable: ahora puedes ajustar el desenfoque, la transparencia, la saturación, el tema y el color de acento del Centro de notificaciones y del Centro de control desde Ajustes. Además incluye mejoras de rendimiento, estabilidad y corrección de errores.",
+    notes: [
+      ["Liquid Glass personalizable", "Ajusta desenfoque, transparencia, tema y color de acento de tus paneles."],
+      ["Selector de apps", "Mantén deslizado desde abajo para ver tus apps abiertas y cerrarlas."],
+      ["Rendimiento", "Mejoras de estabilidad y de duración de la batería."]
+    ]
+  };
+
+  function swTarget() {
+    if (!iosAtLeast(27, 0)) return SW_T27;
+    if (!iosAtLeast(27, 1)) return SW_T271;
+    return null;
+  }
+
+  function swSize() {
+    const t = swTarget();
+    return t ? t.size : 1;
+  }
+
   const SW_RATE = (150 * 1000 * 1000) / 8;
   const SW_LOGO = "https://i.ibb.co/9mstVY0r/IMG-1e6066b5-9935-464b-9fd6-c2e418cc13a8.png";
   const SW_DESC =
     "iOS 27 presenta la nueva generación de Apple Intelligence y Siri AI, además de nuevas funciones para que los padres creen experiencias digitales seguras para los niños y mejoras que hacen que iOS sea más ágil y agradable de usar. Siri AI es una versión completamente nueva de Siri, más inteligente, con más conocimientos y más capaz. La nueva generación de Apple Intelligence también impulsa nuevas funciones en todas las apps que simplifican lo que haces cada día, como editar fotos, resumir correos y organizar tus tareas.";
+  SW_T27.desc = SW_DESC;
   let swRequesting = false;
   let swFactor = 1;
   let swLastTick = Date.now();
@@ -5278,7 +5463,7 @@
   let swInstalling = false;
 
   function swPendingCount() {
-    return prefs.swState === "uptodate" ? 0 : 1;
+    return prefs.swState === "uptodate" || !swTarget() ? 0 : 1;
   }
 
   function swLogoEl(cls) {
@@ -5299,17 +5484,17 @@
   }
 
   function swRemainingSec() {
-    return Math.max(0, (SW_SIZE - prefs.swBytes) / (SW_RATE * 0.97));
+    return Math.max(0, (swSize() - prefs.swBytes) / (SW_RATE * 0.97));
   }
 
   function swPct() {
-    if (prefs.swState === "downloading") return Math.min(100, (prefs.swBytes / SW_SIZE) * 100);
+    if (prefs.swState === "downloading") return Math.min(100, (prefs.swBytes / swSize()) * 100);
     return prefs.swState === "preparing" || prefs.swState === "ready" ? 100 : 0;
   }
 
   function swSubText() {
     const s = prefs.swState;
-    if (s === "available") return "3,2 GB";
+    if (s === "available") return swTarget() ? swTarget().sizeText : "";
     if (s === "downloading") {
       if (swRequesting) return "Solicitando actualización…";
       if (!isNetworkAllowed()) return "Esperando conexión…";
@@ -5341,8 +5526,8 @@
     if (prefs.swState === "installing" && !swInstalling) prefs.swState = "ready";
     if (prefs.swState === "downloading" && !swRequesting && isNetworkAllowed()) {
       swFactor = Math.max(0.85, Math.min(1.08, swFactor + (Math.random() - 0.5) * 0.06));
-      prefs.swBytes = Math.min(SW_SIZE, prefs.swBytes + dt * SW_RATE * swFactor);
-      if (prefs.swBytes >= SW_SIZE) {
+      prefs.swBytes = Math.min(swSize(), prefs.swBytes + dt * SW_RATE * swFactor);
+      if (prefs.swBytes >= swSize()) {
         prefs.swState = "preparing";
         prefs.swPrepUntil = now + 7000;
         savePrefs();
@@ -5358,7 +5543,16 @@
       prefs.swState = "ready";
       savePrefs();
       swChanged();
-      pushSystemNotification({ app: "settings", appName: "Ajustes", title: "iOS 27 está listo", text: "La actualización se descargó. Toca para instalarla." });
+      pushSystemNotification({ app: "settings", appName: "Ajustes", title: (swTarget() ? swTarget().name : "La actualización") + " está listo", text: "La actualización se descargó. Toca para instalarla." });
+      return;
+    }
+    if (prefs.swState === "uptodate" && prefs.swNextAt && now >= prefs.swNextAt && swTarget()) {
+      prefs.swNextAt = 0;
+      prefs.swState = "available";
+      prefs.swBytes = 0;
+      savePrefs();
+      swChanged();
+      pushSystemNotification({ app: "settings", appName: "Ajustes", title: "Actualización de software", text: swTarget().name + " ya está disponible. Ve a Ajustes > General." });
       return;
     }
     if (prefs.swState === "downloading") swRefreshCard();
@@ -5367,7 +5561,7 @@
   function swStartDownload() {
     if (prefs.swState !== "available") return;
     if (!isNetworkAllowed()) {
-      stConfirm("No se pudo descargar", "Conéctate a una red Wi‑Fi o celular para descargar iOS 27.", "Aceptar", null, true);
+      stConfirm("No se pudo descargar", "Conéctate a una red Wi‑Fi o celular para descargar la actualización.", "Aceptar", null, true);
       return;
     }
     prefs.swState = "downloading";
@@ -5385,7 +5579,7 @@
 
   function swInstallNow() {
     if (prefs.swState !== "ready") return;
-    stConfirm("Instalar iOS 27", "Tu iPhone se reiniciará para completar la actualización.", "Instalar", swRunInstall, true);
+    stConfirm("Instalar " + (swTarget() ? swTarget().name : "actualización"), "Tu iPhone se reiniciará para completar la actualización.", "Instalar", swRunInstall, true);
   }
 
   function swInstallTonight() {
@@ -5396,8 +5590,16 @@
     showHud("clock", "Comprobando…", "#0a84ff");
     setTimeout(() => {
       prefs.swLast = Date.now();
-      savePrefs();
-      showHud(ST_CHECK, "iOS está actualizado", "#30d158");
+      if (swTarget()) {
+        prefs.swState = "available";
+        prefs.swBytes = 0;
+        prefs.swNextAt = 0;
+        savePrefs();
+        showHud(ST_CHECK, swTarget().name + " disponible", "#0a84ff");
+      } else {
+        savePrefs();
+        showHud(ST_CHECK, "iOS está actualizado", "#30d158");
+      }
       refreshSettingsUI();
     }, 1400);
   }
@@ -5418,7 +5620,8 @@
     bar.appendChild(fill);
     const txt = document.createElement("div");
     txt.className = "sw-boot-txt";
-    txt.textContent = "Actualizando iOS 27";
+    const tgt = swTarget() || SW_T27;
+    txt.textContent = "Actualizando " + tgt.name;
     ov.appendChild(logo);
     ov.appendChild(bar);
     ov.appendChild(txt);
@@ -5434,9 +5637,12 @@
       setTimeout(() => ov.classList.add("black"), 700);
       setTimeout(() => ov.classList.add("logo-only"), 2400);
       setTimeout(() => {
-        prefs.iosVersion = "27.0";
+        prefs.iosVersion = tgt.ver;
         prefs.swState = "uptodate";
+        prefs.swBytes = 0;
+        prefs.swNextAt = tgt.ver === "27.0" ? Date.now() + 25000 : 0;
         prefs.swLast = Date.now();
+        applyPrefs();
         savePrefs();
         swInstalling = false;
         ov.classList.remove("on");
@@ -5444,8 +5650,8 @@
         setSystemOverlay("nc");
         refreshSettingsUI();
         setTimeout(() => {
-          showHud(ST_CHECK, "iOS 27 instalado", "#30d158");
-          pushSystemNotification({ app: "settings", appName: "Ajustes", title: "Bienvenido a iOS 27", text: "Tu iPhone se actualizó correctamente." });
+          showHud(ST_CHECK, tgt.name + " instalado", "#30d158");
+          pushSystemNotification({ app: "settings", appName: "Ajustes", title: "Bienvenido a " + tgt.name, text: "Tu iPhone se actualizó correctamente." });
         }, 700);
       }, 5200);
     }, 250);
@@ -5454,13 +5660,14 @@
   function buildSwCard() {
     const d = document.createElement("div");
     d.className = "sw-card";
-    const st = prefs.swState;
+    const st = swTarget() ? prefs.swState : "uptodate";
+    const tgt = swTarget() || SW_T27;
     if (st === "uptodate") {
       d.classList.add("ok");
       d.appendChild(swLogoEl("sw-logo"));
       const t = document.createElement("div");
       t.className = "sw-ok-title";
-      t.textContent = "iOS 27";
+      t.textContent = "iOS " + prefs.iosVersion;
       const v = document.createElement("div");
       v.className = "sw-ok-ver";
       v.textContent = "Versión " + prefs.iosVersion;
@@ -5483,7 +5690,7 @@
     info.className = "sw-info";
     const nm = document.createElement("div");
     nm.className = "sw-name";
-    nm.textContent = "iOS 27";
+    nm.textContent = tgt.name;
     const sub = document.createElement("div");
     sub.className = "sw-sub";
     sub.textContent = swSubText();
@@ -5502,7 +5709,7 @@
     d.appendChild(head);
     const desc = document.createElement("p");
     desc.className = "sw-desc";
-    desc.textContent = SW_DESC;
+    desc.textContent = tgt.desc;
     d.appendChild(desc);
     const div = document.createElement("div");
     div.className = "sw-div";
@@ -5550,8 +5757,9 @@
               { label: "Accesibilidad", icon: "access", color: "#0a84ff", type: "link", page: "accessibility" },
               { label: "Centro de control", icon: "sliders", color: "#8e8e93", type: "link", page: "controlcenter" },
               { label: "Pantalla y brillo", icon: "sun", color: "#0a84ff", type: "link", page: "display" },
-              { label: "Fondo de pantalla", icon: "photo", color: "#5ac8fa", type: "link", page: "wallpaper" }
-            ]
+              { label: "Fondo de pantalla", icon: "photo", color: "#5ac8fa", type: "link", page: "wallpaper" },
+              iosAtLeast(27, 1) ? { label: "Liquid Glass", icon: "glass", color: "#5ac8fa", type: "link", page: "lglass" } : null
+            ].filter(Boolean)
           },
           {
             rows: [
@@ -5669,6 +5877,63 @@
           }
         ]
       },
+      lglass: {
+        title: "Liquid Glass",
+        sections: [
+          { rows: [{ type: "lgpreview" }], footer: "Personaliza el cristal del Centro de notificaciones y del Centro de control. Disponible desde iOS 27.1." },
+          {
+            header: "Desenfoque",
+            rows: [
+              { type: "info", label: "Desenfoque", value: () => Math.round(prefs.lgBlur) + " px" },
+              { type: "slider", get: () => prefs.lgBlur / 40, set: (v) => setLg("lgBlur", Math.round(v * 40)), left: "sun", right: "sun" }
+            ]
+          },
+          {
+            header: "Transparencia",
+            rows: [
+              { type: "info", label: "Transparencia", value: () => Math.round((1 - prefs.lgAlpha / 0.6) * 100) + "%" },
+              { type: "slider", get: () => 1 - prefs.lgAlpha / 0.6, set: (v) => setLg("lgAlpha", Math.round((1 - v) * 60) / 100), left: "sun", right: "sun" }
+            ]
+          },
+          {
+            header: "Saturación y reflejos",
+            rows: [
+              { type: "info", label: "Saturación", value: () => Math.round(prefs.lgSat) + "%" },
+              { type: "slider", get: () => (prefs.lgSat - 100) / 200, set: (v) => setLg("lgSat", Math.round(100 + v * 200)), left: "sun", right: "sun" },
+              { type: "info", label: "Brillo del borde", value: () => Math.round(prefs.lgEdge * 100) + "%" },
+              { type: "slider", get: () => prefs.lgEdge, set: (v) => setLg("lgEdge", Math.round(v * 100) / 100), left: "sun", right: "sun" }
+            ]
+          },
+          {
+            header: "Tema",
+            rows: [
+              { key: "glass", label: "Cristal" },
+              { key: "light", label: "Claro" },
+              { key: "dark", label: "Oscuro" },
+              { key: "clear", label: "Transparente" }
+            ].map((t) => ({ type: "choice", label: t.label, selected: () => prefs.lgTheme === t.key, pick: () => setLg("lgTheme", t.key) }))
+          },
+          {
+            header: "Color de acento",
+            rows: [
+              { key: "none", label: "Ninguno", c: "#8e8e93" },
+              { key: "blue", label: "Azul", c: "#0a84ff" },
+              { key: "pink", label: "Rosa", c: "#ff375f" },
+              { key: "green", label: "Verde", c: "#30d158" },
+              { key: "orange", label: "Naranja", c: "#ff9f0a" },
+              { key: "violet", label: "Violeta", c: "#bf5af2" }
+            ].map((t) => ({ type: "choice", label: t.label, icon: "glass", color: t.c, selected: () => prefs.lgTint === t.key, pick: () => setLg("lgTint", t.key) }))
+          },
+          {
+            header: "Aplicar a",
+            rows: [
+              { label: "Centro de control", ...sw(() => prefs.lgApplyCC, (v) => setLg("lgApplyCC", v)) },
+              { label: "Centro de notificaciones", ...sw(() => prefs.lgApplyNC, (v) => setLg("lgApplyNC", v)) }
+            ]
+          },
+          { rows: [{ type: "action", label: "Restablecer cristal", destructive: true, run: resetLg }] }
+        ]
+      },
       swupdate: {
         title: "Actualización de software",
         sections: [
@@ -5710,19 +5975,10 @@
         ]
       },
       swnotes: {
-        title: "Novedades de iOS 27",
+        title: "Novedades",
         sections: [
-          { rows: [{ type: "header", icon: "info", color: "#0a84ff", title: "iOS 27", desc: "Estas son algunas de las novedades principales de esta versión.", more: "" }] },
-          {
-            rows: [
-              { type: "info", label: "Siri AI", sub: "Una versión completamente nueva de Siri, más inteligente, con más conocimientos y más capaz.", value: () => "" },
-              { type: "info", label: "Apple Intelligence", sub: "Nuevas funciones en todas las apps para editar fotos, resumir correos y organizar tareas.", value: () => "" },
-              { type: "info", label: "Para familias", sub: "Herramientas para que los padres creen experiencias digitales seguras para los niños.", value: () => "" },
-              { type: "info", label: "Más ágil", sub: "Mejoras de respuesta y animaciones más fluidas en todo el sistema.", value: () => "" },
-              { type: "info", label: "Liquid Glass", sub: "Centro de control y notificaciones con el nuevo diseño de cristal.", value: () => "" },
-              { type: "info", label: "Sonidos propios", sub: "Elige tus propios archivos de audio como sonido de notificación.", value: () => "" }
-            ]
-          }
+          { rows: [{ type: "header", icon: "info", color: "#0a84ff", title: (swTarget() || SW_T27).name, desc: "Estas son algunas de las novedades principales de esta versión.", more: "" }] },
+          { rows: (swTarget() || SW_T27).notes.map((n) => ({ type: "info", label: n[0], sub: n[1], value: () => "" })) }
         ]
       },
       notifsounds: {
@@ -5848,6 +6104,18 @@
                 destructive: true,
                 run: () =>
                   stConfirm("¿Restablecer ajustes?", "Se restablecerán red, sonidos, pantalla y accesibilidad. No se borran tus descargas.", "Restablecer", resetAllSettings)
+              },
+              {
+                type: "action",
+                label: "Borrar contenido y ajustes",
+                destructive: true,
+                run: () =>
+                  stConfirm("¿Borrar todo?", "El iPhone volverá a la configuración inicial con iOS 18.", "Borrar", () => {
+                    try {
+                      localStorage.clear();
+                    } catch (_) {}
+                    location.reload();
+                  })
               }
             ]
           }
@@ -6250,6 +6518,7 @@
 
   function buildSpecialRow(r) {
     if (r.type === "swcard") return buildSwCard();
+    if (r.type === "lgpreview") return buildLgPreview();
     if (r.type === "header") {
       const d = document.createElement("div");
       d.className = "st-header-card";
@@ -6320,14 +6589,14 @@
       d.className = "st-profile";
       const av = document.createElement("span");
       av.className = "st-avatar";
-      av.textContent = (prefs.deviceName.trim()[0] || "S").toUpperCase();
+      av.textContent = ((prefs.accountName || prefs.deviceName).trim()[0] || "S").toUpperCase();
       const tx = document.createElement("div");
       const n = document.createElement("div");
       n.className = "st-profile-name";
-      n.textContent = prefs.deviceName;
+      n.textContent = prefs.accountName || prefs.deviceName;
       const sub = document.createElement("div");
       sub.className = "st-profile-sub";
-      sub.textContent = "Cuenta de la demo, iCloud y más";
+      sub.textContent = prefs.accountEmail || "Cuenta de la demo, iCloud y más";
       tx.appendChild(n);
       tx.appendChild(sub);
       d.appendChild(av);
@@ -6478,6 +6747,16 @@
     if (focused && (focused.tagName === "INPUT")) return;
     pageEl.innerHTML = "";
     pageEl.classList.toggle("sub", !page.root);
+    pageEl.classList.toggle("root27", Boolean(page.root) && iosAtLeast(27, 0));
+    if (page.root && iosAtLeast(27, 0)) {
+      const top27 = document.createElement("div");
+      top27.className = "st-topbar root27";
+      const t27 = document.createElement("span");
+      t27.className = "st-small-title";
+      t27.textContent = page.title;
+      top27.appendChild(t27);
+      pageEl.appendChild(top27);
+    }
     if (!page.root) {
       const top = document.createElement("div");
       top.className = "st-topbar";
@@ -6500,7 +6779,7 @@
       const h = document.createElement("h1");
       h.className = "st-large-title";
       h.textContent = page.title;
-      scroll.appendChild(h);
+      if (!iosAtLeast(27, 0)) scroll.appendChild(h);
       const sb = document.createElement("label");
       sb.className = "st-search";
       sb.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg><input type="text" placeholder="Buscar" autocomplete="off">';
@@ -6515,7 +6794,11 @@
         else buildStSections(page, body);
         old.replaceWith(body);
       });
-      scroll.appendChild(sb);
+      if (iosAtLeast(27, 0)) {
+        sb.classList.add("bottom");
+        sb.insertAdjacentHTML("beforeend", '<svg width="16" height="20" viewBox="0 0 16 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="1" width="6" height="12" rx="3"/><path d="M2 10.5a6 6 0 0 0 12 0M8 16.5V20"/></svg>');
+        pageEl.appendChild(sb);
+      } else scroll.appendChild(sb);
     }
     const body = document.createElement("div");
     body.className = "st-body";
@@ -6890,6 +7173,10 @@
     setScreenOff,
     isScreenOff: () => sys.screenOff,
     renderTimer,
+    iosAtLeast,
+    setHooks: (o) => Object.assign(hooks, o),
+    savePrefs,
+    applyPrefs,
     idb,
     swPending: swPendingCount,
     playNotifSound

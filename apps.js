@@ -7124,6 +7124,1057 @@
       }
     }
   });
+  const OO = { el: null, stage: null, step: "", stack: [], data: { lang: "en", region: "", gender: "", size: "normal", name: "", email: "", pin: "" }, timers: [], helloT: null };
+
+  const OO_STR = {
+    en: {
+      swipe: "swipe up to begin", changing: "Changing language…", cont: "Continue", back: "Back", skip: "Skip",
+      langT: "Language", regionT: "Select Your Country or Region", regionSug: "Suggested", regionAll: "All Countries and Regions",
+      genderT: "Choose how to be addressed", genderS: "This is used to personalize your iPhone.", g1: "Masculine", g2: "Feminine", g3: "Neutral",
+      sizeT: "Choose a Display Size", sizeS: "You can change this later in Settings.", sNormal: "Normal", sMid: "Medium", sBig: "Large",
+      writeT: "Written and Spoken Languages", writeS: "Choose the languages you will use on this iPhone.", tryKb: "Tap to try the keyboard", primary: "Primary language",
+      wifiT: "Choose a Wi‑Fi Network", wifiS: "Join a network to activate your iPhone.", cell: "Use Cellular Connection", pass: "Password", join: "Join", cancel: "Cancel", wrongPass: "Password must be at least 8 characters.",
+      actT: "Activating your iPhone may take a few minutes…", actS: "Please keep your iPhone connected.",
+      privT: "Data & Privacy", privS: "This icon appears when Apple features ask to use your personal information. Your data stays protected and under your control.", privMore: "Learn More…",
+      pinT: "Create a Passcode", pinS: "A passcode is used to unlock your iPhone.", pinAgain: "Re-enter your passcode", pinBad: "Passcodes did not match. Try again.", pinNo: "Don't Use Passcode", pinNoMsg: "Without a passcode, your data is not protected.",
+      accT: "Sign In with Your Pear Account", accS: "Use an invented email, name and password. Nothing is sent anywhere.", email: "Email", name: "Name", password: "Password", accBad: "Enter an email, a name and a password of 6+ characters.",
+      termsT: "Terms and Conditions", agree: "Agree", disagree: "Disagree", termsAsk: "To continue you must agree to the terms and conditions.", termsBack: "Review", termsOk: "Agree",
+      signing: "Signing in…", hi: "Hello",
+      themeT: "Choose Your Look", themeS: "You can change this later in Settings.", tLight: "Light", tDark: "Dark", tAuto: "Automatic",
+      locT: "Location Services", locS: "Location Services let apps such as Maps and Weather use your location to give you relevant information.", locOn: "Enable Location Services", locOff: "Not Now",
+      welcome: "Welcome", swipeHome: "swipe up to get started", devSuffix: "'s iPhone"
+    },
+    es: {
+      swipe: "desliza hacia arriba para empezar", changing: "Cambiando idioma…", cont: "Continuar", back: "Atrás", skip: "Omitir",
+      langT: "Idioma", regionT: "Selecciona tu país o región", regionSug: "Sugerido", regionAll: "Todos los países y regiones",
+      genderT: "Elige cómo quieres que te traten", genderS: "Se usa para personalizar tu iPhone.", g1: "Masculino", g2: "Femenino", g3: "Neutro",
+      sizeT: "Elige un tamaño de pantalla", sizeS: "Puedes cambiarlo más tarde en Ajustes.", sNormal: "Normal", sMid: "Mediano", sBig: "Grande",
+      writeT: "Idiomas escritos y hablados", writeS: "Elige los idiomas que usarás en este iPhone.", tryKb: "Toca para probar el teclado", primary: "Idioma principal",
+      wifiT: "Elige una red Wi‑Fi", wifiS: "Conéctate a una red para activar tu iPhone.", cell: "Usar conexión celular", pass: "Contraseña", join: "Conectar", cancel: "Cancelar", wrongPass: "La contraseña debe tener al menos 8 caracteres.",
+      actT: "Puede que la activación del iPhone tarde unos minutos…", actS: "Mantén tu iPhone conectado.",
+      privT: "Tus datos y la privacidad", privS: "Este icono aparece cuando las funciones de Pear piden usar tu información personal. Tus datos están protegidos y bajo tu control.", privMore: "Más información…",
+      pinT: "Crea un código", pinS: "El código sirve para desbloquear tu iPhone.", pinAgain: "Vuelve a escribir el código", pinBad: "Los códigos no coinciden. Inténtalo de nuevo.", pinNo: "No usar código", pinNoMsg: "Sin código, tus datos no están protegidos.",
+      accT: "Inicia sesión con tu cuenta de Pera", accS: "Usa un correo, nombre y contraseña inventados. No se envía nada.", email: "Correo", name: "Nombre", password: "Contraseña", accBad: "Escribe un correo, un nombre y una contraseña de 6 o más caracteres.",
+      termsT: "Términos y condiciones", agree: "Acepto", disagree: "No acepto", termsAsk: "Para continuar debes aceptar los términos y condiciones.", termsBack: "Revisar", termsOk: "Acepto",
+      signing: "Iniciando sesión…", hi: "Hola",
+      themeT: "Elige tu aspecto", themeS: "Puedes cambiarlo más tarde en Ajustes.", tLight: "Claro", tDark: "Oscuro", tAuto: "Automático",
+      locT: "Localización", locS: "La localización permite que apps como Mapas y Tiempo usen tu ubicación para darte información relevante.", locOn: "Activar localización", locOff: "Ahora no",
+      welcome: "Bienvenido", swipeHome: "desliza hacia arriba para empezar", devSuffix: ""
+    }
+  };
+
+  const OO_LANGS = [["en", "English"], ["es", "Español"], ["fr", "Français"], ["de", "Deutsch"], ["it", "Italiano"], ["pt", "Português"], ["ja", "日本語"], ["zh", "中文"], ["ko", "한국어"], ["ar", "العربية"]];
+  const OO_HELLO = ["hello", "hola", "bonjour", "hallo", "ciao", "olá", "こんにちは", "你好", "안녕하세요", "مرحبا"];
+  const OO_REGIONS = "US MX ES AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY PR GB CA FR DE IT PT BR NL BE CH AT SE NO DK FI IE PL JP KR CN IN AU NZ AE SA TR RU".split(" ");
+  const OO_WIFI = [["Casa_5G", true], ["Cafe Libre", false], ["Oficina", true], ["SaveTikiTo-WiFi", true]];
+  const OO_FONT = "'Snell Roundhand','Apple Chancery','Brush Script MT','Segoe Script',cursive";
+
+  function T(k) {
+    const d = OO.data;
+    return (OO_STR[d.lang] || OO_STR.en)[k] || OO_STR.en[k] || k;
+  }
+
+  function ooLater(fn, ms) {
+    const id = setTimeout(fn, ms);
+    OO.timers.push(id);
+    return id;
+  }
+
+  function ooClear() {
+    OO.timers.forEach(clearTimeout);
+    OO.timers = [];
+    clearInterval(OO.helloT);
+  }
+
+  const PEAR = '<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M32 17C26 17 24 22 24 27C24 33 13 37 13 47C13 57 22 62 32 62C42 62 51 57 51 47C51 37 40 33 40 27C40 22 38 17 32 17Z" fill="#fff"/><path d="M33 15C32 9 35 4 41 2C42 8 39 13 33 15Z" fill="#fff"/><path d="M32 17L34 9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+  function ooWp() {
+    return h("div", { class: "oo-wp" }, h("i", { class: "b1" }), h("i", { class: "b2" }), h("i", { class: "b3" }), h("i", { class: "b4" }));
+  }
+
+  function ooAlert(title, msg, btns) {
+    const scrim = h("div", { class: "oo-scrim" });
+    const box = h("div", { class: "oo-alert" }, h("b", { text: title }), h("p", { text: msg }), h("div", { class: "oo-alert-b" }, btns.map((b) => h("button", { type: "button", class: b.destructive ? "d" : "", text: b.label, onclick: () => {
+      scrim.remove();
+      if (b.onClick) b.onClick();
+    } }))));
+    scrim.appendChild(box);
+    OO.el.appendChild(scrim);
+    requestAnimationFrame(() => scrim.classList.add("in"));
+  }
+
+  function ooBtn(label, fn, cls) {
+    return h("button", { type: "button", class: "oo-btn" + (cls ? " " + cls : ""), text: label, onclick: fn });
+  }
+
+  function ooPill(txt) {
+    const p = h("div", { class: "oo-pill", text: txt });
+    OO.el.appendChild(p);
+    requestAnimationFrame(() => p.classList.add("in"));
+    return p;
+  }
+
+  function ooPage(title, sub, body, foot, noBack) {
+    const pg = h("div", { class: "oo-page" });
+    if (!noBack && OO.stack.length > 1) pg.appendChild(h("button", { type: "button", class: "oo-back", "aria-label": T("back"), html: '<svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2L3 11l8 9"/></svg>', onclick: ooBack }));
+    const head = h("div", { class: "oo-head" }, h("h1", { text: title }), sub ? h("p", { text: sub }) : null);
+    pg.appendChild(head);
+    const bd = h("div", { class: "oo-body" }, body);
+    pg.appendChild(bd);
+    if (foot) pg.appendChild(h("div", { class: "oo-foot" }, foot));
+    return pg;
+  }
+
+  function ooShow(node, back) {
+    const old = OO.stage.firstChild;
+    node.classList.add(back ? "from-l" : "from-r");
+    OO.stage.appendChild(node);
+    requestAnimationFrame(() => requestAnimationFrame(() => node.classList.remove("from-l", "from-r")));
+    if (old) {
+      old.classList.add(back ? "out-r" : "out-l");
+      setTimeout(() => old.remove(), 420);
+    }
+  }
+
+  function ooGo(step, back) {
+    ooClear();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if (!back) OO.stack.push(step);
+    OO.step = step;
+    const node = OO_VIEWS[step]();
+    node.dataset.step = step;
+    ooShow(node, back);
+  }
+
+  function ooBack() {
+    if (OO.stack.length < 2) return;
+    OO.stack.pop();
+    ooGo(OO.stack[OO.stack.length - 1], true);
+  }
+
+  function ooNext() {
+    const i = OO_ORDER.indexOf(OO.step);
+    ooGo(OO_ORDER[i + 1]);
+  }
+
+  function ooSwipeUp(node, fn) {
+    let sy = null;
+    node.addEventListener("pointerdown", (e) => {
+      sy = e.clientY;
+    });
+    node.addEventListener("pointerup", (e) => {
+      if (sy !== null && sy - e.clientY > 60) fn();
+      sy = null;
+    });
+    node.addEventListener("pointercancel", () => {
+      sy = null;
+    });
+    const hint = node.querySelector(".oo-hint");
+    if (hint) hint.addEventListener("click", fn);
+  }
+
+  function ooList(rows, selected, pick) {
+    return h("div", { class: "oo-list" }, rows.map((r) => h("button", { type: "button", class: "oo-row" + (selected === r[0] ? " sel" : ""), onclick: () => pick(r[0]), dataset: { v: r[0] } }, h("span", { text: r[1] }), h("span", { class: "oo-chk", html: '<svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7.5l4.5 4.5L16 2"/></svg>' }))));
+  }
+
+  function ooRegionName(code) {
+    try {
+      return new Intl.DisplayNames([OO.data.lang], { type: "region" }).of(code) || code;
+    } catch (_) {
+      return code;
+    }
+  }
+
+  function ooDetectRegion() {
+    let code = "";
+    try {
+      const m = (navigator.language || "").match(/-([A-Za-z]{2})$/);
+      if (m) code = m[1].toUpperCase();
+    } catch (_) {}
+    if (!code) code = "US";
+    OO.data.region = OO.data.region || code;
+    OO.detected = code;
+    if (!navigator.geolocation) return;
+    try {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=3&lat=" + pos.coords.latitude + "&lon=" + pos.coords.longitude)
+            .then((r) => r.json())
+            .then((j) => {
+              const c = j && j.address && j.address.country_code ? j.address.country_code.toUpperCase() : "";
+              if (c) {
+                OO.detected = c;
+                if (!OO.regionPicked) OO.data.region = c;
+                if (OO.step === "region") ooGo("region", true);
+              }
+            })
+            .catch(() => {});
+        },
+        () => {},
+        { timeout: 4000, maximumAge: 600000 }
+      );
+    } catch (_) {}
+  }
+
+  const OO_ORDER = ["logo", "hello", "language", "region", "gender", "size", "writing", "wifi", "activating", "privacy", "passcode", "account", "terms", "signing", "theme", "location", "welcome"];
+
+  const OO_VIEWS = {
+    logo() {
+      const n = h("div", { class: "oo-page oo-black" }, h("div", { class: "oo-logo", html: PEAR }));
+      ooLater(() => n.classList.add("lit"), 60);
+      ooLater(ooNext, 2600);
+      return n;
+    },
+    hello() {
+      const n = h("div", { class: "oo-page oo-hello" }, ooWp());
+      const word = h("div", { class: "oo-word", style: "font-family:" + OO_FONT });
+      n.appendChild(word);
+      n.appendChild(h("div", { class: "oo-hint", text: T("swipe") }));
+      let i = 0;
+      const tick = () => {
+        word.classList.remove("in");
+        setTimeout(() => {
+          word.textContent = OO_HELLO[i % OO_HELLO.length];
+          word.dir = OO_HELLO[i % OO_HELLO.length] === "مرحبا" ? "rtl" : "ltr";
+          i++;
+          word.classList.add("in");
+        }, 380);
+      };
+      tick();
+      OO.helloT = setInterval(tick, 2100);
+      ooSwipeUp(n, ooNext);
+      return n;
+    },
+    language() {
+      const pick = (c) => {
+        OO.data.lang = c;
+        ooPill(T("changing"));
+        ooLater(() => {
+          OO.el.querySelectorAll(".oo-pill").forEach((p) => p.remove());
+          ooNext();
+        }, 1100);
+      };
+      return ooPage(T("langT"), "", ooList(OO_LANGS, OO.data.lang, pick), null, true);
+    },
+    region() {
+      const sel = OO.data.region;
+      const sug = [[OO.detected || sel, ooRegionName(OO.detected || sel)]];
+      const rest = OO_REGIONS.filter((c) => c !== (OO.detected || sel)).map((c) => [c, ooRegionName(c)]).sort((a, b) => a[1].localeCompare(b[1]));
+      const pick = (c) => {
+        OO.data.region = c;
+        OO.regionPicked = true;
+        ooPill(T("changing"));
+        ooLater(() => {
+          OO.el.querySelectorAll(".oo-pill").forEach((p) => p.remove());
+          ooNext();
+        }, 1000);
+      };
+      const body = h("div", {}, h("div", { class: "oo-sec", text: T("regionSug") }), ooList(sug, sel, pick), h("div", { class: "oo-sec", text: T("regionAll") }), ooList(rest, sel, pick));
+      return ooPage(T("regionT"), "", body);
+    },
+    gender() {
+      const body = ooList([["m", T("g1")], ["f", T("g2")], ["n", T("g3")]], OO.data.gender, (v) => {
+        OO.data.gender = v;
+        ooGo("gender", true);
+        ooLater(ooNext, 260);
+      });
+      return ooPage(T("genderT"), T("genderS"), body);
+    },
+    size() {
+      const mk = (k, label, sc) => {
+        const c = h("button", { type: "button", class: "oo-size" + (OO.data.size === k ? " sel" : ""), onclick: () => {
+          OO.data.size = k;
+          c.parentNode.querySelectorAll(".oo-size").forEach((x) => x.classList.toggle("sel", x === c));
+        } }, h("div", { class: "oo-size-prev", style: "--sc:" + sc }, h("span", { class: "r1" }), h("span", { class: "r2" }), h("span", { class: "r3" })), h("b", { text: label }));
+        return c;
+      };
+      const body = h("div", { class: "oo-sizes" }, mk("normal", T("sNormal"), 1), mk("mid", T("sMid"), 1.15), mk("big", T("sBig"), 1.3));
+      return ooPage(T("sizeT"), T("sizeS"), body, ooBtn(T("cont"), ooNext));
+    },
+    writing() {
+      const langs = ["en", "es"];
+      const picked = new Set([OO.data.lang]);
+      const list = h("div", { class: "oo-list" }, OO_LANGS.map((l) => {
+        const r = h("button", { type: "button", class: "oo-row" + (picked.has(l[0]) ? " sel" : ""), onclick: () => {
+          if (picked.has(l[0]) && picked.size > 1) picked.delete(l[0]);
+          else picked.add(l[0]);
+          r.classList.toggle("sel", picked.has(l[0]));
+        } }, h("span", { text: l[1] }), h("span", { class: "oo-chk", html: '<svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7.5l4.5 4.5L16 2"/></svg>' }));
+        return r;
+      }));
+      void langs;
+      const test = h("input", { type: "text", class: "oo-input", placeholder: T("tryKb"), autocapitalize: "sentences" });
+      const body = h("div", {}, h("div", { class: "oo-sec", text: T("primary") + ": " + (OO_LANGS.find((x) => x[0] === OO.data.lang) || OO_LANGS[0])[1] }), test, list);
+      return ooPage(T("writeT"), T("writeS"), body, ooBtn(T("cont"), ooNext));
+    },
+    wifi() {
+      const list = h("div", { class: "oo-list" });
+      const lock = '<svg width="13" height="16" viewBox="0 0 13 16" fill="currentColor"><rect x="1" y="6.5" width="11" height="8.5" rx="2"/><path d="M3.5 6.5V4.5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+      const wf = '<svg width="20" height="15" viewBox="0 0 20 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.5 5a12 12 0 0 1 17 0M4.5 8.2a7.6 7.6 0 0 1 11 0M7.5 11.2a3.3 3.3 0 0 1 5 0"/><circle cx="10" cy="13.4" r="1" fill="currentColor"/></svg>';
+      OO_WIFI.forEach((w) => {
+        const r = h("button", { type: "button", class: "oo-row", onclick: () => ooJoin(w, r) }, h("span", { text: w[0] }), h("span", { class: "oo-ico", html: (w[1] ? lock : "") + wf }));
+        list.appendChild(r);
+      });
+      const cell = h("button", { type: "button", class: "oo-link", text: T("cell"), onclick: ooNext });
+      return ooPage(T("wifiT"), T("wifiS"), h("div", {}, list, cell));
+    },
+    activating() {
+      const n = ooPage("", "", h("div", { class: "oo-act" }, h("div", { class: "oo-spin" }), h("h2", { text: T("actT") }), h("p", { text: T("actS") })), null, true);
+      ooLater(ooNext, 3400);
+      return n;
+    },
+    privacy() {
+      const ic = '<svg viewBox="0 0 80 80" width="84" height="84" fill="none"><rect x="14" y="30" width="52" height="40" rx="10" fill="#2f7cff"/><path d="M26 30v-8a14 14 0 0 1 28 0v8" stroke="#2f7cff" stroke-width="7" stroke-linecap="round"/><circle cx="40" cy="48" r="6" fill="#fff"/></svg>';
+      const body = h("div", { class: "oo-center" }, h("div", { html: ic }), h("p", { class: "oo-par", text: T("privS") }), h("button", { type: "button", class: "oo-link", text: T("privMore"), onclick: () => ooAlert(T("privT"), T("privS"), [{ label: "OK" }]) }));
+      return ooPage(T("privT"), "", body, ooBtn(T("cont"), ooNext));
+    },
+    passcode() {
+      let first = "";
+      let cur = "";
+      const dots = h("div", { class: "oo-dots" }, [0, 1, 2, 3, 4, 5].map(() => h("i")));
+      const msg = h("p", { class: "oo-msg", text: T("pinS") });
+      const title = h("h1", { text: T("pinT") });
+      const paint = () => dots.childNodes.forEach((d, i) => d.classList.toggle("on", i < cur.length));
+      const press = (k) => {
+        if (k === "x") cur = cur.slice(0, -1);
+        else if (cur.length < 6) cur += k;
+        paint();
+        if (cur.length === 6) {
+          setTimeout(() => {
+            if (!first) {
+              first = cur;
+              cur = "";
+              title.textContent = T("pinAgain");
+              msg.textContent = "";
+              paint();
+            } else if (cur === first) {
+              OO.data.pin = "set";
+              ooNext();
+            } else {
+              first = "";
+              cur = "";
+              title.textContent = T("pinT");
+              msg.textContent = T("pinBad");
+              dots.classList.add("shake");
+              setTimeout(() => dots.classList.remove("shake"), 500);
+              paint();
+            }
+          }, 180);
+        }
+      };
+      const pad = h("div", { class: "oo-pad" }, ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "x"].map((k) => (k === "" ? h("span") : h("button", { type: "button", class: "oo-pk", html: k === "x" ? '<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 1.5h14.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H8L1.5 10z"/><path d="M13 7l7 6M20 7l-7 6" stroke-linecap="round"/></svg>' : k, onclick: () => press(k) }))));
+      const skip = h("button", { type: "button", class: "oo-link", text: T("pinNo"), onclick: () => {
+        ooAlert(T("pinNo"), T("pinNoMsg"), [{ label: T("cancel") }, { label: T("pinNo"), destructive: true, onClick: ooNext }]);
+      } });
+      const pg = h("div", { class: "oo-page" }, h("button", { type: "button", class: "oo-back", html: '<svg width="14" height="22" viewBox="0 0 14 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2L3 11l8 9"/></svg>', onclick: ooBack }), h("div", { class: "oo-head" }, title, msg), dots, pad, skip);
+      pg.classList.add("oo-pin");
+      return pg;
+    },
+    account() {
+      const email = h("input", { type: "email", class: "oo-input", placeholder: T("email"), autocapitalize: "off", enterkeyhint: "next" });
+      const name = h("input", { type: "text", class: "oo-input", placeholder: T("name"), enterkeyhint: "next" });
+      const pass = h("input", { type: "password", class: "oo-input", placeholder: T("password"), enterkeyhint: "go" });
+      const err = h("p", { class: "oo-err" });
+      const go = () => {
+        const e = email.value.trim();
+        const nm = name.value.trim();
+        if (!/.+@.+\..+/.test(e) || !nm || pass.value.length < 6) {
+          err.textContent = T("accBad");
+          return;
+        }
+        OO.data.email = e;
+        OO.data.name = nm;
+        ooNext();
+      };
+      pass.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") go();
+      });
+      const body = h("div", {}, h("div", { class: "oo-fields" }, email, name, pass), err);
+      return ooPage(T("accT"), T("accS"), body, [ooBtn(T("cont"), go), h("button", { type: "button", class: "oo-link", text: T("skip"), onclick: () => {
+        OO.data.name = "";
+        OO.data.email = "";
+        ooNext();
+      } })]);
+    },
+    terms() {
+      const txt = (OO.data.lang === "es"
+        ? ["Estos términos regulan el uso de este iPhone de demostración y de los servicios simulados de la cuenta de Pera.", "1. Esta es una demostración: ningún dato sale de tu navegador.", "2. Las cuentas, correos y contraseñas que escribas no se envían a ningún servidor.", "3. SaveTikiTo es una app para guardar videos que tú tengas derecho a descargar. Respeta los derechos de autor.", "4. Puedes borrar todo desde Ajustes > General > Transferir o restablecer.", "5. Al aceptar confirmas que entiendes que esto es una simulación visual."]
+        : ["These terms govern the use of this demo iPhone and the simulated Pear account services.", "1. This is a demo: no data leaves your browser.", "2. Accounts, emails and passwords you type are never sent to any server.", "3. SaveTikiTo is an app for saving videos you have the right to download. Respect copyright.", "4. You can erase everything in Settings > General > Transfer or Reset.", "5. By agreeing you confirm that you understand this is a visual simulation."]).map((t) => h("p", { text: t }));
+      const box = h("div", { class: "oo-terms" }, txt);
+      const foot = h("div", { class: "oo-two" }, h("button", { type: "button", class: "oo-btn ghost", text: T("disagree"), onclick: () => {
+        ooAlert(T("termsT"), T("termsAsk"), [{ label: T("termsBack") }, { label: T("termsOk"), onClick: ooNext }]);
+      } }), ooBtn(T("agree"), ooNext));
+      return ooPage(T("termsT"), "", box, foot);
+    },
+    signing() {
+      const n = h("div", { class: "oo-page oo-sign" });
+      const ring = h("div", { class: "oo-ring" }, h("div", { class: "oo-ring-dots" }), h("div", { class: "oo-ring-logo", html: PEAR }));
+      const dots = ring.querySelector(".oo-ring-dots");
+      for (let i = 0; i < 28; i++) dots.appendChild(h("i", { style: "--a:" + (i * 360) / 28 + "deg;--d:" + i * 0.06 + "s" }));
+      const apps = ["appstore", "music", "wallet", "photos", "mail", "messages", "safari", "notes"];
+      apps.forEach((a, i) => {
+        const src = document.querySelector('#iosHomeScreen [data-app="' + a + '"] .ios-icon');
+        if (!src) return;
+        const c = src.cloneNode(true);
+        c.classList.add("oo-sa");
+        c.style.setProperty("--a", (i * 360) / apps.length - 90 + "deg");
+        ring.appendChild(c);
+        ooLater(() => c.classList.add("in"), 500 + i * 420);
+      });
+      n.appendChild(ring);
+      n.appendChild(h("h1", { class: "oo-uname", text: OO.data.name || T("hi") }));
+      n.appendChild(h("p", { class: "oo-signing", text: T("signing") }));
+      ooLater(ooNext, 4600);
+      return n;
+    },
+    theme() {
+      const mk = (k, label) => {
+        const c = h("button", { type: "button", class: "oo-theme " + k + (OO.data.theme === k ? " sel" : ""), onclick: () => {
+          OO.data.theme = k;
+          c.parentNode.querySelectorAll(".oo-theme").forEach((x) => x.classList.toggle("sel", x === c));
+        } }, h("div", { class: "oo-tp" }, h("span"), h("span"), h("span")), h("b", { text: label }));
+        return c;
+      };
+      OO.data.theme = OO.data.theme || "dark";
+      const body = h("div", { class: "oo-themes" }, mk("light", T("tLight")), mk("dark", T("tDark")), mk("auto", T("tAuto")));
+      return ooPage(T("themeT"), T("themeS"), body, ooBtn(T("cont"), ooNext), true);
+    },
+    location() {
+      const ic = '<svg viewBox="0 0 80 80" width="84" height="84"><path d="M40 6c-14 0-24 10-24 24 0 18 24 44 24 44s24-26 24-44C64 16 54 6 40 6z" fill="#2f7cff"/><circle cx="40" cy="30" r="9" fill="#fff"/></svg>';
+      const body = h("div", { class: "oo-center" }, h("div", { html: ic }), h("p", { class: "oo-par", text: T("locS") }));
+      const on = () => {
+        OO.data.loc = true;
+        try {
+          if (navigator.geolocation) navigator.geolocation.getCurrentPosition(() => {}, () => {}, { timeout: 2500 });
+        } catch (_) {}
+        ooNext();
+      };
+      return ooPage(T("locT"), "", body, [ooBtn(T("locOn"), on), h("button", { type: "button", class: "oo-link", text: T("locOff"), onclick: ooNext })], true);
+    },
+    welcome() {
+      const n = h("div", { class: "oo-page oo-hello" }, ooWp());
+      n.appendChild(h("div", { class: "oo-word in", style: "font-family:" + OO_FONT, text: T("welcome") }));
+      n.appendChild(h("div", { class: "oo-hint", text: T("swipeHome") }));
+      ooSwipeUp(n, ooFinish);
+      return n;
+    }
+  };
+
+  function ooJoin(w, row) {
+    const done = () => {
+      row.classList.add("sel");
+      ooLater(ooNext, 700);
+    };
+    if (!w[1]) {
+      ooPill(T("join") + "…");
+      ooLater(() => {
+        OO.el.querySelectorAll(".oo-pill").forEach((p) => p.remove());
+        done();
+      }, 800);
+      return;
+    }
+    const inp = h("input", { type: "password", class: "oo-input", placeholder: T("pass"), enterkeyhint: "go" });
+    const err = h("p", { class: "oo-err" });
+    const sheet = h("div", { class: "oo-sheet" }, h("h3", { text: w[0] }), inp, err, h("div", { class: "oo-two" }, h("button", { type: "button", class: "oo-btn ghost", text: T("cancel"), onclick: () => sheet.remove() }), ooBtn(T("join"), () => go())));
+    const go = () => {
+      if (inp.value.length < 8) {
+        err.textContent = T("wrongPass");
+        return;
+      }
+      sheet.remove();
+      ooPill(T("join") + "…");
+      ooLater(() => {
+        OO.el.querySelectorAll(".oo-pill").forEach((p) => p.remove());
+        done();
+      }, 1100);
+    };
+    inp.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") go();
+    });
+    OO.el.appendChild(sheet);
+    setTimeout(() => inp.focus(), 150);
+  }
+
+  function ooFinish() {
+    ooClear();
+    const d = OO.data;
+    P.setupDone = true;
+    P.lang = d.lang;
+    P.region = d.region;
+    P.gender = d.gender;
+    P.uiSize = d.size;
+    P.pinLen = d.pin ? 6 : 0;
+    P.accountName = d.name;
+    P.accountEmail = d.email;
+    P.locOn = Boolean(d.loc);
+    if (d.name) P.deviceName = d.name + (OO_STR[d.lang] ? OO_STR[d.lang].devSuffix : "'s iPhone") || P.deviceName;
+    if (d.name && d.lang === "es") P.deviceName = "iPhone de " + d.name;
+    const th = d.theme || "dark";
+    P.settingsLight = th === "light" || (th === "auto" && new Date().getHours() >= 7 && new Date().getHours() < 19);
+    B.savePrefs();
+    B.applyPrefs();
+    document.documentElement.classList.toggle("ui-big", d.size === "big");
+    document.documentElement.classList.toggle("ui-mid", d.size === "mid");
+    OO.el.classList.add("leaving");
+    B.exitToIosHomeScreen();
+    setTimeout(() => {
+      OO.el.remove();
+      OO.el = null;
+    }, 700);
+  }
+
+  function ooInit() {
+    if (P.setupDone) {
+      document.documentElement.classList.toggle("ui-big", P.uiSize === "big");
+      document.documentElement.classList.toggle("ui-mid", P.uiSize === "mid");
+      return;
+    }
+    OO.el = h("div", { class: "oobe", id: "oobe" });
+    OO.stage = h("div", { class: "oo-stage" });
+    OO.el.appendChild(OO.stage);
+    $("iphoneScreen").appendChild(OO.el);
+    ooDetectRegion();
+    ooGo("logo");
+  }
+  const KB = { el: null, target: null, shift: false, lock: false, page: "alpha", hideT: null, rep: null, built: false };
+  const KB_EMOJI = "😀😃😄😁😆😅😂🤣😊😇🙂😉😍🥰😘😋😎🤩🥳😏😒😞😔😢😭😤😡🤯😳😱🤗🤔🤫🙄😴🤤👍👎👏🙌🙏💪👀❤️🧡💛💚💙💜🖤💔🔥✨🎉🎵🌟⭐🌈☀️🌙🍕🍔🍟🌮🍩🍪🍎🍓🥑☕🍺⚽🏀🎮🚗✈️📱💻📷🎁💯✅❌".match(/\p{Extended_Pictographic}(?:️)?/gu) || [];
+
+  function kbTextTarget(el) {
+    if (!el || !el.closest || !el.closest("#iphoneScreen") || el.closest(".kb")) return false;
+    if (el.isContentEditable) return true;
+    if (el.tagName === "TEXTAREA") return !el.readOnly && !el.disabled;
+    if (el.tagName !== "INPUT") return false;
+    const t = (el.type || "text").toLowerCase();
+    if (["checkbox", "radio", "range", "file", "button", "submit", "reset", "color", "date", "time", "datetime-local", "image", "hidden"].includes(t)) return false;
+    return !el.readOnly && !el.disabled;
+  }
+
+  function kbKind(el) {
+    const t = (el.type || "text").toLowerCase();
+    if (t === "tel" || t === "number") return "num";
+    if (t === "email") return "email";
+    if (t === "url") return "url";
+    if (t === "search") return "search";
+    if (t === "password") return "pass";
+    return "text";
+  }
+
+  function kbValue(el) {
+    return el.isContentEditable ? el.textContent : el.value;
+  }
+
+  function kbInsert(ch) {
+    const el = KB.target;
+    if (!el) return;
+    if (el.isContentEditable) {
+      document.execCommand("insertText", false, ch);
+      return;
+    }
+    const max = el.maxLength > -1 ? el.maxLength : Infinity;
+    let s = null;
+    let e = null;
+    try {
+      s = el.selectionStart;
+      e = el.selectionEnd;
+    } catch (_) {}
+    const len = el.value.length;
+    if (s === null || s === undefined) {
+      if (len + ch.length > max) return;
+      el.value += ch;
+    } else {
+      if (len - (e - s) + ch.length > max) return;
+      el.setRangeText(ch, s, e, "end");
+    }
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function kbDelete() {
+    const el = KB.target;
+    if (!el) return;
+    if (el.isContentEditable) {
+      document.execCommand("delete");
+      return;
+    }
+    let s = null;
+    let e = null;
+    try {
+      s = el.selectionStart;
+      e = el.selectionEnd;
+    } catch (_) {}
+    if (s === null || s === undefined) {
+      el.value = Array.from(el.value).slice(0, -1).join("");
+    } else if (s !== e) {
+      el.setRangeText("", s, e, "end");
+    } else if (s > 0) {
+      const prev = el.value.charCodeAt(s - 1);
+      const n = prev >= 0xdc00 && prev <= 0xdfff ? 2 : 1;
+      el.setRangeText("", s - n, s, "end");
+    } else return;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function kbReturn() {
+    const el = KB.target;
+    if (!el) return;
+    const ev = (type) => new KeyboardEvent(type, { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true });
+    const down = ev("keydown");
+    const ok = el.dispatchEvent(down);
+    el.dispatchEvent(ev("keypress"));
+    el.dispatchEvent(ev("keyup"));
+    if (el.tagName === "TEXTAREA" || el.isContentEditable) {
+      if (ok) {
+        if (el.isContentEditable) document.execCommand("insertParagraph");
+        else kbInsert("\n");
+      }
+    } else if (ok && el.getAttribute("enterkeyhint") !== "next") {
+      el.blur();
+    } else if (ok) {
+      const all = Array.from(el.closest("#iphoneScreen").querySelectorAll("input,textarea")).filter(kbTextTarget);
+      const nx = all[all.indexOf(el) + 1];
+      if (nx) nx.focus();
+    }
+  }
+
+  function kbAutoShift() {
+    const el = KB.target;
+    if (!el || KB.lock) return;
+    const k = kbKind(el);
+    if (k !== "text" && k !== "search") {
+      KB.shift = false;
+    } else if (el.getAttribute("autocapitalize") === "off") KB.shift = false;
+    else {
+      let before = "";
+      try {
+        before = kbValue(el).slice(0, el.selectionStart === null || el.selectionStart === undefined ? undefined : el.selectionStart);
+      } catch (_) {
+        before = kbValue(el);
+      }
+      KB.shift = before.length === 0 || /[.!?]\s+$/.test(before) || /\n$/.test(before);
+    }
+    kbPaint();
+  }
+
+  function kbPress(key, node) {
+    B.haptic(4);
+    B.playTones([2600], 0.01, 0.03);
+    if (key === "shift") {
+      const now = Date.now();
+      if (KB.lastShift && now - KB.lastShift < 320) {
+        KB.lock = true;
+        KB.shift = true;
+      } else {
+        KB.lock = false;
+        KB.shift = !KB.shift;
+      }
+      KB.lastShift = now;
+      kbPaint();
+      return;
+    }
+    if (key === "del") {
+      kbDelete();
+      kbAutoShift();
+      return;
+    }
+    if (key === "ret") {
+      kbReturn();
+      kbAutoShift();
+      return;
+    }
+    if (key === "page") {
+      KB.page = node.dataset.to;
+      kbRender();
+      return;
+    }
+    if (key === "mic") {
+      B.showHud("clock", "Dictado no disponible", "#8e8e93");
+      return;
+    }
+    if (key === "globe") {
+      B.showHud("clock", "Teclado: Español", "#0a84ff");
+      return;
+    }
+    let ch = node.dataset.ch;
+    if (key === "space") ch = " ";
+    if (!ch) return;
+    if (KB.page === "alpha" && KB.shift && ch.length === 1) ch = ch.toUpperCase();
+    kbInsert(ch);
+    if (KB.page === "alpha" && KB.shift && !KB.lock) KB.shift = false;
+    if (key === "space") {
+      const el = KB.target;
+      if (el && !el.isContentEditable && /\.\s$/.test(el.value || "")) KB.shift = true;
+    }
+    kbAutoShift();
+  }
+
+  function kbKey(label, key, cls, extra) {
+    const b = h("button", { type: "button", class: "kb-key" + (cls ? " " + cls : ""), tabindex: "-1", "aria-label": key === "ch" ? label : key, html: extra && extra.html ? extra.html : null, text: extra && extra.html ? null : label });
+    if (key === "ch") b.dataset.ch = label;
+    if (extra && extra.to) b.dataset.to = extra.to;
+    b.dataset.k = key;
+    const down = (e) => {
+      e.preventDefault();
+      if (key === "ch" && cls !== "sym") b.classList.add("pop");
+      b.classList.add("on");
+      kbPress(key, b);
+      if (key === "del") {
+        clearTimeout(KB.rep);
+        KB.rep = setTimeout(function loop() {
+          kbDelete();
+          KB.rep = setTimeout(loop, 60);
+        }, 420);
+      }
+    };
+    const up = () => {
+      b.classList.remove("pop", "on");
+      if (key === "del") clearTimeout(KB.rep);
+    };
+    b.addEventListener("pointerdown", down);
+    b.addEventListener("pointerup", up);
+    b.addEventListener("pointerleave", up);
+    b.addEventListener("pointercancel", up);
+    b.addEventListener("mousedown", (e) => e.preventDefault());
+    return b;
+  }
+
+  function kbRow(chars, cls) {
+    return h("div", { class: "kb-row" + (cls ? " " + cls : "") }, chars.split("").map((c) => kbKey(c, "ch", KB.page === "alpha" ? "" : "sym")));
+  }
+
+  function kbRender() {
+    const body = KB.el.querySelector(".kb-body");
+    body.innerHTML = "";
+    const el = KB.target;
+    const kind = el ? kbKind(el) : "text";
+    const SH = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l8 8.5h-4.8v7.5H8.8V12H4z"/></svg>';
+    const DEL = '<svg width="24" height="18" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 1.5h14.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H8L1.5 10z"/><path d="M13 7l7 6M20 7l-7 6" stroke-linecap="round"/></svg>';
+    if (KB.page === "emoji") {
+      body.appendChild(h("div", { class: "kb-emoji" }, KB_EMOJI.map((e) => kbKey(e, "ch", "emo"))));
+      body.appendChild(h("div", { class: "kb-row kb-bottom" }, kbKey("ABC", "page", "wide dark", { to: "alpha" }), h("span", { class: "kb-fill" }), kbKey("", "del", "wide dark", { html: DEL })));
+      return;
+    }
+    if (kind === "num") {
+      const pad = h("div", { class: "kb-pad" });
+      ["1", "2", "3", "4", "5", "6", "7", "8", "9", "+", "0", "."].forEach((c) => pad.appendChild(kbKey(c, "ch", "num")));
+      body.appendChild(pad);
+      body.appendChild(h("div", { class: "kb-row kb-bottom" }, kbKey("", "del", "wide dark", { html: DEL }), kbKey("Listo", "ret", "wide accent")));
+      return;
+    }
+    if (KB.page === "alpha") {
+      body.appendChild(kbRow("qwertyuiop"));
+      body.appendChild(kbRow("asdfghjkl", "pad"));
+      body.appendChild(h("div", { class: "kb-row" }, kbKey("", "shift", "wide dark" + (KB.shift ? " active" : "") + (KB.lock ? " lock" : ""), { html: SH }), h("div", { class: "kb-mid" }, "zxcvbnm".split("").map((c) => kbKey(c, "ch", ""))), kbKey("", "del", "wide dark", { html: DEL })));
+    } else if (KB.page === "num") {
+      body.appendChild(kbRow("1234567890"));
+      body.appendChild(kbRow("-/:;()$&@\"", "pad2"));
+      body.appendChild(h("div", { class: "kb-row" }, kbKey("#+=", "page", "wide dark", { to: "sym" }), h("div", { class: "kb-mid" }, ".,?!'".split("").map((c) => kbKey(c, "ch", "sym"))), kbKey("", "del", "wide dark", { html: DEL })));
+    } else {
+      body.appendChild(kbRow("[]{}#%^*+="));
+      body.appendChild(kbRow("_\\|~<>€£¥•", "pad2"));
+      body.appendChild(h("div", { class: "kb-row" }, kbKey("123", "page", "wide dark", { to: "num" }), h("div", { class: "kb-mid" }, ".,?!'".split("").map((c) => kbKey(c, "ch", "sym"))), kbKey("", "del", "wide dark", { html: DEL })));
+    }
+    const hint = el ? el.getAttribute("enterkeyhint") : "";
+    const retLabel = kind === "search" ? "Buscar" : hint === "send" ? "Enviar" : hint === "next" ? "Siguiente" : hint === "go" || kind === "url" ? "Ir" : el && el.tagName === "TEXTAREA" ? "return" : "Listo";
+    const bottom = [kbKey(KB.page === "alpha" ? "123" : "ABC", "page", "wide dark", { to: KB.page === "alpha" ? "num" : "alpha" }), kbKey("", "page", "dark emo-btn", { html: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><circle cx="9" cy="10" r=".7" fill="currentColor"/><circle cx="15" cy="10" r=".7" fill="currentColor"/><path d="M8 14.2c1 1.6 2.4 2.3 4 2.3s3-.7 4-2.3"/></svg>', to: "emoji" })];
+    bottom[1].dataset.to = "emoji";
+    const space = kbKey("", "space", "space", { html: '<span class="kb-lang">ES</span>' });
+    bottom.push(space);
+    if (kind === "email") {
+      bottom.push(kbKey("@", "ch", "dark"), kbKey(".", "ch", "dark"));
+    } else if (kind === "url") {
+      bottom.push(kbKey(".", "ch", "dark"), kbKey("/", "ch", "dark"));
+    } else {
+      bottom.push(kbKey(retLabel, "ret", "wide " + (retLabel === "return" ? "dark" : "accent")));
+    }
+    body.appendChild(h("div", { class: "kb-row kb-bottom" }, bottom));
+  }
+
+  function kbPaint() {
+    if (!KB.el) return;
+    const up = KB.page === "alpha" && (KB.shift || KB.lock);
+    KB.el.classList.toggle("caps", up);
+    const sh = KB.el.querySelector('[data-k="shift"]');
+    if (sh) {
+      sh.classList.toggle("active", KB.shift);
+      sh.classList.toggle("lock", KB.lock);
+    }
+  }
+
+  function kbBuild() {
+    if (KB.built) return;
+    KB.built = true;
+    const globe = h("button", { type: "button", class: "kb-ft", tabindex: "-1", "aria-label": "Teclado", html: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9.2"/><ellipse cx="12" cy="12" rx="4" ry="9.2"/><path d="M3 12h18"/></svg>' });
+    const mic = h("button", { type: "button", class: "kb-ft", tabindex: "-1", "aria-label": "Dictado", html: '<svg width="22" height="26" viewBox="0 0 16 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="1" width="6" height="12" rx="3"/><path d="M2 10.5a6 6 0 0 0 12 0M8 16.5V20"/></svg>' });
+    [globe, mic].forEach((b, i) => {
+      b.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        kbPress(i ? "mic" : "globe", b);
+      });
+      b.addEventListener("mousedown", (e) => e.preventDefault());
+    });
+    KB.el = h("div", { class: "kb" }, h("div", { class: "kb-body" }), h("div", { class: "kb-foot" }, globe, mic));
+    KB.el.addEventListener("pointerdown", (e) => e.preventDefault());
+    $("iphoneScreen").appendChild(KB.el);
+  }
+
+  function kbShow(el) {
+    clearTimeout(KB.hideT);
+    kbBuild();
+    const kind = kbKind(el);
+    const changed = KB.target !== el;
+    KB.target = el;
+    if (changed) KB.page = "alpha";
+    KB.el.classList.toggle("light", Boolean(el.closest(".light, .ap-force-light")));
+    kbRender();
+    kbAutoShift();
+    const scr = $("iphoneScreen");
+    const h0 = kind === "num" ? 238 : 292;
+    scr.style.setProperty("--kb-h", h0 + "px");
+    scr.classList.add("kb-open");
+    KB.el.classList.add("open");
+    setTimeout(() => {
+      try {
+        el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      } catch (_) {}
+    }, 260);
+  }
+
+  function kbHide() {
+    clearTimeout(KB.rep);
+    if (!KB.el) return;
+    KB.el.classList.remove("open");
+    $("iphoneScreen").classList.remove("kb-open");
+    KB.target = null;
+  }
+
+  function kbInit() {
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        const t = e.target;
+        if (kbTextTarget(t)) t.setAttribute("inputmode", "none");
+      },
+      true
+    );
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        const t = e.target;
+        const a = document.activeElement;
+        if (KB.target && a === KB.target && !kbTextTarget(t) && !(t.closest && t.closest(".kb"))) a.blur();
+      },
+      false
+    );
+    document.addEventListener(
+      "focusin",
+      (e) => {
+        const t = e.target;
+        if (kbTextTarget(t)) {
+          t.setAttribute("inputmode", "none");
+          kbShow(t);
+        } else if (!(t.closest && t.closest(".kb"))) {
+          clearTimeout(KB.hideT);
+          KB.hideT = setTimeout(kbHide, 60);
+        }
+      },
+      true
+    );
+    document.addEventListener(
+      "focusout",
+      () => {
+        clearTimeout(KB.hideT);
+        KB.hideT = setTimeout(() => {
+          const a = document.activeElement;
+          if (!kbTextTarget(a)) kbHide();
+        }, 140);
+      },
+      true
+    );
+    const mo = new MutationObserver((list) => {
+      list.forEach((m) =>
+        m.addedNodes.forEach((n) => {
+          if (n.nodeType !== 1) return;
+          const fields = n.matches && n.matches("input,textarea") ? [n] : n.querySelectorAll ? Array.from(n.querySelectorAll("input,textarea")) : [];
+          fields.forEach((f) => {
+            if (kbTextTarget(f)) f.setAttribute("inputmode", "none");
+          });
+        })
+      );
+    });
+    mo.observe($("iphoneScreen"), { childList: true, subtree: true });
+    document.querySelectorAll("#iphoneScreen input, #iphoneScreen textarea").forEach((f) => {
+      if (kbTextTarget(f)) f.setAttribute("inputmode", "none");
+    });
+    B.setHooks({ keyboardHide: kbHide });
+  }
+  const SWI = { el: null, list: [], open: false, scroller: null };
+  const SWI_NAMES = { savetikito: "SaveTikiTo", settings: "Ajustes" };
+
+  function swiMeta(name) {
+    const src = document.querySelector('#iosHomeScreen [data-app="' + name + '"] .ios-icon');
+    const lab = document.querySelector('#iosHomeScreen [data-app="' + name + '"] .ios-app-label');
+    return { src, label: SWI_NAMES[name] || (lab ? lab.textContent : name) };
+  }
+
+  function swiTrack(name) {
+    SWI.list = SWI.list.filter((n) => n !== name);
+    SWI.list.unshift(name);
+  }
+
+  function swiCurrent() {
+    if (B.currentUtil()) return B.currentUtil();
+    if (!ST.isHomeScreenOpen) return "savetikito";
+    return null;
+  }
+
+  function swiCard(name) {
+    const m = swiMeta(name);
+    const card = h("div", { class: "swi-card", dataset: { app: name } });
+    const head = h("div", { class: "swi-head" });
+    if (m.src) {
+      const ic = m.src.cloneNode(true);
+      ic.classList.add("swi-ic");
+      head.appendChild(ic);
+    }
+    head.appendChild(h("span", { class: "swi-name", text: m.label }));
+    const view = h("div", { class: "swi-view" });
+    if (m.src) {
+      const bg = getComputedStyle(m.src).backgroundImage;
+      const bc = getComputedStyle(m.src).backgroundColor;
+      view.style.background = bg && bg !== "none" ? bg : bc;
+      const big = m.src.cloneNode(true);
+      big.classList.add("swi-big");
+      view.appendChild(big);
+    }
+    view.appendChild(h("span", { class: "swi-title", text: m.label }));
+    const wrap = h("div", { class: "swi-wrap" }, head, view);
+    card.appendChild(wrap);
+    let sy = null;
+    let sx = 0;
+    let dy = 0;
+    let moved = false;
+    wrap.addEventListener("pointerdown", (e) => {
+      sy = e.clientY;
+      sx = e.clientX;
+      dy = 0;
+      moved = false;
+      wrap.style.transition = "none";
+    });
+    wrap.addEventListener("pointermove", (e) => {
+      if (sy === null) return;
+      const ddy = e.clientY - sy;
+      const ddx = e.clientX - sx;
+      if (!moved && Math.abs(ddy) > 10 && Math.abs(ddy) > Math.abs(ddx)) {
+        moved = true;
+        try {
+          wrap.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      }
+      if (moved) {
+        dy = Math.min(0, ddy);
+        wrap.style.transform = "translateY(" + dy + "px)";
+        wrap.style.opacity = String(Math.max(0.3, 1 + dy / 420));
+      }
+    });
+    const end = () => {
+      if (sy === null) return;
+      sy = null;
+      wrap.style.transition = "";
+      if (moved && dy < -90) {
+        wrap.style.transform = "translateY(-110%)";
+        wrap.style.opacity = "0";
+        setTimeout(() => swiRemove(name, card), 240);
+      } else {
+        wrap.style.transform = "";
+        wrap.style.opacity = "";
+      }
+    };
+    wrap.addEventListener("pointerup", end);
+    wrap.addEventListener("pointercancel", end);
+    wrap.addEventListener("click", () => {
+      if (moved) {
+        moved = false;
+        return;
+      }
+      swiPick(name, card);
+    });
+    return card;
+  }
+
+  function swiRemove(name, card) {
+    SWI.list = SWI.list.filter((n) => n !== name);
+    card.remove();
+    if (swiCurrent() === name) swiCloseCurrent(name);
+    if (!SWI.list.length) swiClose();
+  }
+
+  function swiCloseCurrent(name) {
+    if (name === "savetikito") {
+      B.exitToIosHomeScreen();
+    } else {
+      B.closeUtilApp();
+      B.exitToIosHomeScreen();
+    }
+  }
+
+  function swiPick(name, card) {
+    const cur = swiCurrent();
+    swiClose();
+    if (cur === name) return;
+    setTimeout(() => {
+      if (name === "savetikito") {
+        if (B.currentUtil()) B.closeUtilApp();
+        B.openSaveTikiToFromHome();
+      } else {
+        B.openUtilApp(name, card.querySelector(".swi-view"));
+      }
+    }, 120);
+  }
+
+  function swiBuild() {
+    if (SWI.el) return;
+    SWI.scroller = h("div", { class: "swi-scroll" });
+    SWI.el = h("div", { class: "swi", "aria-hidden": "true" }, SWI.scroller, h("div", { class: "swi-empty", text: "Sin apps abiertas" }));
+    SWI.el.addEventListener("click", (e) => {
+      if (e.target === SWI.el || e.target === SWI.scroller || e.target.classList.contains("swi-card") || e.target.classList.contains("swi-empty")) swiClose();
+    });
+    $("iphoneScreen").appendChild(SWI.el);
+  }
+
+  function swiOpen() {
+    if (SWI.open) return;
+    swiBuild();
+    const cur = swiCurrent();
+    if (cur) swiTrack(cur);
+    SWI.scroller.innerHTML = "";
+    SWI.list.forEach((n) => SWI.scroller.appendChild(swiCard(n)));
+    SWI.el.classList.toggle("none", !SWI.list.length);
+    SWI.open = true;
+    B.haptic(10);
+    SWI.el.setAttribute("aria-hidden", "false");
+    requestAnimationFrame(() => SWI.el.classList.add("show"));
+    SWI.scroller.scrollLeft = 0;
+  }
+
+  function swiClose() {
+    if (!SWI.open) return;
+    SWI.open = false;
+    SWI.el.classList.remove("show");
+    SWI.el.setAttribute("aria-hidden", "true");
+  }
+
+  function swiInit() {
+    B.setHooks({
+      opened: swiTrack,
+      switcher: swiOpen,
+      home: () => {
+        if (SWI.open) {
+          swiClose();
+          return true;
+        }
+        return false;
+      }
+    });
+  }
 
   const SF_START_FAVS = [
     { title: "Wikipedia", url: "https://es.wikipedia.org/wiki/Wikipedia:Portada" },
@@ -7751,6 +8802,9 @@
   }
 
   function initApps() {
+    kbInit();
+    swiInit();
+    ooInit();
     initHome();
     updatePhoneBadge();
     updateMessagesBadge();
