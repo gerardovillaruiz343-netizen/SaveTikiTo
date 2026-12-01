@@ -7164,10 +7164,12 @@
   };
 
   const OO_LANGS = [["en", "English"], ["es", "Español"], ["fr", "Français"], ["de", "Deutsch"], ["it", "Italiano"], ["pt", "Português"], ["ja", "日本語"], ["zh", "中文"], ["ko", "한국어"], ["ar", "العربية"]];
-  const OO_HELLO = ["hello", "hola", "bonjour", "hallo", "ciao", "olá", "こんにちは", "你好", "안녕하세요", "مرحبا"];
+  const OO_HELLO = [["hello", "swipe up to open"], ["hola", "Desliza hacia arriba para abrir"], ["bonjour", "Balayez vers le haut pour ouvrir"], ["hallo", "Zum Öffnen nach oben wischen"], ["ciao", "Scorri verso l'alto per aprire"], ["olá", "Deslize para cima para abrir"], ["こんにちは", "上にスワイプして開く"], ["你好", "向上轻扫以打开"], ["안녕하세요", "위로 쓸어올려 열기"], ["مرحبا", "اسحب لأعلى للفتح"]];
   const OO_REGIONS = "US MX ES AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY PR GB CA FR DE IT PT BR NL BE CH AT SE NO DK FI IE PL JP KR CN IN AU NZ AE SA TR RU".split(" ");
   const OO_WIFI = [["Casa_5G", true], ["Cafe Libre", false], ["Oficina", true], ["SaveTikiTo-WiFi", true]];
-  const OO_FONT = "'Snell Roundhand','Apple Chancery','Brush Script MT','Segoe Script',cursive";
+  const OO_FONT = "'Sacramento','Snell Roundhand','Apple Chancery','Brush Script MT',cursive";
+  const OO_WP = "https://i.ibb.co/CKGD0gDM/IMG-9710f371-98ea-4fbd-85d0-6b73525f98de.jpg";
+  const OO_INFO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6" stroke-linecap="round"/><circle cx="12" cy="7.6" r="0.6" fill="currentColor"/></svg>';
 
   function T(k) {
     const d = OO.data;
@@ -7189,7 +7191,7 @@
   const PEAR = '<svg viewBox="0 0 64 64" width="100%" height="100%"><path d="M32 17C26 17 24 22 24 27C24 33 13 37 13 47C13 57 22 62 32 62C42 62 51 57 51 47C51 37 40 33 40 27C40 22 38 17 32 17Z" fill="#fff"/><path d="M33 15C32 9 35 4 41 2C42 8 39 13 33 15Z" fill="#fff"/><path d="M32 17L34 9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
 
   function ooWp() {
-    return h("div", { class: "oo-wp" }, h("i", { class: "b1" }), h("i", { class: "b2" }), h("i", { class: "b3" }), h("i", { class: "b4" }));
+    return h("div", { class: "oo-wp", style: "background-image:url(" + OO_WP + "),linear-gradient(180deg,#e4d8c6 0%,#c8b49a 38%,#8b7b78 66%,#3a3b52 100%)" });
   }
 
   function ooAlert(title, msg, btns) {
@@ -7329,19 +7331,25 @@
       const n = h("div", { class: "oo-page oo-hello" }, ooWp());
       const word = h("div", { class: "oo-word", style: "font-family:" + OO_FONT });
       n.appendChild(word);
-      n.appendChild(h("div", { class: "oo-hint", text: T("swipe") }));
+      const hint = h("div", { class: "oo-hint" });
+      n.appendChild(hint);
+      n.appendChild(h("div", { class: "oo-info", html: OO_INFO }));
       let i = 0;
       const tick = () => {
         word.classList.remove("in");
+        hint.style.opacity = "0";
         setTimeout(() => {
-          word.textContent = OO_HELLO[i % OO_HELLO.length];
-          word.dir = OO_HELLO[i % OO_HELLO.length] === "مرحبا" ? "rtl" : "ltr";
+          const w = OO_HELLO[i % OO_HELLO.length];
+          word.textContent = w[0];
+          hint.textContent = w[1];
+          hint.style.opacity = "";
+          word.dir = w[0] === "مرحبا" ? "rtl" : "ltr";
           i++;
           word.classList.add("in");
         }, 380);
       };
       tick();
-      OO.helloT = setInterval(tick, 2100);
+      OO.helloT = setInterval(tick, 3000);
       ooSwipeUp(n, ooNext);
       return n;
     },
@@ -7553,8 +7561,11 @@
     },
     welcome() {
       const n = h("div", { class: "oo-page oo-hello" }, ooWp());
-      n.appendChild(h("div", { class: "oo-word in", style: "font-family:" + OO_FONT, text: T("welcome") }));
+      const wd = h("div", { class: "oo-word", style: "font-family:" + OO_FONT, text: T("welcome") });
+      n.appendChild(wd);
+      ooLater(() => wd.classList.add("in"), 250);
       n.appendChild(h("div", { class: "oo-hint", text: T("swipeHome") }));
+      n.appendChild(h("div", { class: "oo-info", html: OO_INFO }));
       ooSwipeUp(n, ooFinish);
       return n;
     }
@@ -7636,8 +7647,22 @@
     ooDetectRegion();
     ooGo("logo");
   }
-  const KB = { el: null, target: null, shift: false, lock: false, page: "alpha", hideT: null, rep: null, built: false };
-  const KB_EMOJI = "😀😃😄😁😆😅😂🤣😊😇🙂😉😍🥰😘😋😎🤩🥳😏😒😞😔😢😭😤😡🤯😳😱🤗🤔🤫🙄😴🤤👍👎👏🙌🙏💪👀❤️🧡💛💚💙💜🖤💔🔥✨🎉🎵🌟⭐🌈☀️🌙🍕🍔🍟🌮🍩🍪🍎🍓🥑☕🍺⚽🏀🎮🚗✈️📱💻📷🎁💯✅❌".match(/\p{Extended_Pictographic}(?:️)?/gu) || [];
+  const KB = { el: null, target: null, shift: false, lock: false, page: "alpha", cat: 0, hideT: null, rep: null, built: false };
+  const KB_CATS = [
+    ["😀", "😀😃😄😁😆😅😂🤣🥲☺️😊😇🙂🙃😉😌😍🥰😘😗😙😚😋😛😝😜🤪🤨🧐🤓😎🥸🤩🥳😏😒😞😔😟😕🙁☹️😣😖😫😩🥺😢😭😤😠😡🤬🤯😳🥵🥶😱😨😰😥😓🤗🤔🫣🤭🤫🤥😶😐😑😬🙄😯😦😧😮😲🥱😴🤤😪😵🤐🥴🤢🤮🤧😷🤒🤕🤑🤠😈👿👹👺🤡💩👻💀☠️👽👾🤖🎃"],
+    ["👋", "👋🤚🖐️✋🖖👌🤌🤏✌️🤞🤟🤘🤙👈👉👆👇☝️👍👎✊👊🤛🤜👏🙌👐🤲🤝🙏✍️💅🤳💪🦾🦵🦶👂👃🧠👀👁️👅👄💋❤️🧡💛💚💙💜🖤🤍🤎💔❣️💕💞💓💗💖💘💝"],
+    ["🐶", "🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🙈🙉🙊🐔🐧🐦🐤🦆🦅🦉🦇🐺🐗🐴🦄🐝🐛🦋🐌🐞🐜🐢🐍🦎🐙🦑🦀🐠🐟🐬🐳🐋🦈🐊🐅🐆🦓🐘🦒🐪🐑🐐🐕🐈🌵🎄🌲🌳🌴🌱🌿🍀🍁🍂🌸🌹🌺🌻🌼🌷"],
+    ["🍎", "🍎🍐🍊🍋🍌🍉🍇🍓🫐🍒🍑🥭🍍🥥🥝🍅🥑🥦🥕🌽🌶️🥔🍞🥐🧀🍳🥞🥓🍔🍟🍕🌭🥪🌮🌯🍝🍜🍣🍤🍙🍚🍦🍩🍪🎂🍰🍫🍬🍭☕🍵🥤🍺🍷🍸🍹"],
+    ["⚽", "⚽🏀🏈⚾🎾🏐🏉🎱🏓🏸🥊🥋⛳🎣🎿🏂🏋️🚴🏆🥇🥈🥉🎮🎲🎯🎸🎹🥁🎷🎺🎬🎤🎧🎨🎭"],
+    ["🚗", "🚗🚕🚙🚌🏎️🚓🚑🚒🚚🚲🛵🏍️✈️🚀🛸🚁⛵🚢🚂🏠🏢🏰🗼🗽⛰️🌋🏝️🏖️🌅🌃🌉🌈☀️🌙⭐🌟⚡🔥💧🌊❄️☔"],
+    ["💡", "⌚📱💻⌨️🖥️🖨️📷📹📺📻⏰💡🔋🔌💰💳💎🔧🔨⚙️🔒🔑🛒🎁🎈🎉🎊📦✉️📧📅📌📎✂️📝📚🔍🔔"],
+    ["❤️", "✅❌⭕❗❓💯🔴🟠🟡🟢🔵🟣⚫⚪➕➖➗✖️♻️✔️☑️⚠️🚫🔞💤🆗🆕🆒🔝➡️⬅️⬆️⬇️↩️🔄▶️⏸️🎵🎶"]
+  ];
+
+  function kbSplit(str) {
+    if (typeof Intl !== "undefined" && Intl.Segmenter) return Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(str), (x) => x.segment);
+    return str.match(/\p{Extended_Pictographic}(?:\uFE0F)?/gu) || [];
+  }
 
   function kbTextTarget(el) {
     if (!el || !el.closest || !el.closest("#iphoneScreen") || el.closest(".kb")) return false;
@@ -7780,6 +7805,11 @@
       kbAutoShift();
       return;
     }
+    if (key === "cat") {
+      KB.cat = Number(node.dataset.to);
+      kbRender();
+      return;
+    }
     if (key === "page") {
       KB.page = node.dataset.to;
       kbRender();
@@ -7847,9 +7877,11 @@
     const kind = el ? kbKind(el) : "text";
     const SH = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.5l8 8.5h-4.8v7.5H8.8V12H4z"/></svg>';
     const DEL = '<svg width="24" height="18" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 1.5h14.5a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H8L1.5 10z"/><path d="M13 7l7 6M20 7l-7 6" stroke-linecap="round"/></svg>';
+    body.classList.toggle("emoji", KB.page === "emoji");
     if (KB.page === "emoji") {
-      body.appendChild(h("div", { class: "kb-emoji" }, KB_EMOJI.map((e) => kbKey(e, "ch", "emo"))));
-      body.appendChild(h("div", { class: "kb-row kb-bottom" }, kbKey("ABC", "page", "wide dark", { to: "alpha" }), h("span", { class: "kb-fill" }), kbKey("", "del", "wide dark", { html: DEL })));
+      body.appendChild(h("div", { class: "kb-emoji" }, kbSplit(KB_CATS[KB.cat][1]).map((e) => kbKey(e, "ch", "emo"))));
+      body.appendChild(h("div", { class: "kb-cats" }, KB_CATS.map((c, i) => kbKey(c[0], "cat", "cat" + (i === KB.cat ? " act" : ""), { to: String(i) }))));
+      body.appendChild(h("div", { class: "kb-row kb-bottom" }, kbKey("ABC", "page", "wide dark", { to: "alpha" }), kbKey("", "space", "space", { html: '<span class="kb-lang">ES</span>' }), kbKey("", "del", "wide dark", { html: DEL })));
       return;
     }
     if (kind === "num") {
@@ -7962,7 +7994,7 @@
         const a = document.activeElement;
         if (KB.target && a === KB.target && !kbTextTarget(t) && !(t.closest && t.closest(".kb"))) a.blur();
       },
-      false
+      true
     );
     document.addEventListener(
       "focusin",

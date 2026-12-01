@@ -8508,3 +8508,90 @@ h3,
   bottom: var(--kb-h, 292px);
   border-radius: 44px 44px 0 0;
 }
+
+.oo-wp {
+  background-size: cover;
+  background-position: center;
+  background-color: #cdbba3;
+}
+
+.oo-wp i {
+  display: none;
+}
+
+.oo-word {
+  color: #f6efe4;
+  font-size: 84px;
+  font-weight: 400;
+  text-shadow: 0 0 18px rgba(255, 244, 225, 0.55), 0 2px 10px rgba(80, 60, 40, 0.25);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+  opacity: 1;
+}
+
+.oo-word.in {
+  clip-path: inset(0 0 0 0);
+}
+
+.oo-hello .oo-hint {
+  left: 22px;
+  right: 70px;
+  bottom: 46px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.25;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(60, 40, 30, 0.45);
+  animation: none;
+  transition: opacity 0.35s ease;
+}
+
+.oo-info {
+  position: absolute;
+  right: 26px;
+  bottom: 48px;
+  color: #fff;
+  opacity: 0.9;
+}
+
+.kb-key.emo,
+.kb-key.cat {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+}
+
+.kb-body.emoji {
+  gap: 6px;
+}
+
+.kb-body.emoji .kb-emoji {
+  height: 150px;
+}
+
+.kb-cats {
+  display: flex;
+  height: 32px;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.12);
+}
+
+.kb.light .kb-cats {
+  border-top-color: rgba(0, 0, 0, 0.12);
+}
+
+.kb-key.cat {
+  background: transparent;
+  box-shadow: none;
+  font-size: 18px;
+  opacity: 0.45;
+  height: 32px;
+}
+
+.kb-key.cat.act {
+  opacity: 1;
+  background: rgba(120, 120, 128, 0.35);
+  border-radius: 8px;
+}
+
+.oo-word:not(.in) {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
