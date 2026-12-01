@@ -5007,6 +5007,7 @@
 
   const WALLPAPERS = {
     default: { name: "Original", css: "" },
+    ios27: { name: "iOS 27", css: "url(https://i.ibb.co/CKGD0gDM/IMG-9710f371-98ea-4fbd-85d0-6b73525f98de.jpg) center / cover no-repeat, linear-gradient(180deg, #e4d8c6 0%, #c8b49a 38%, #8b7b78 66%, #3a3b52 100%)", min27: true },
     aurora: { name: "Aurora", css: "radial-gradient(ellipse 120% 50% at 20% 10%, #6e3cff 0%, transparent 60%), radial-gradient(ellipse 120% 60% at 90% 90%, #00d1b2 0%, transparent 60%), linear-gradient(180deg, #120b2e 0%, #061a24 100%)" },
     sunset: { name: "Atardecer", css: "radial-gradient(ellipse 120% 55% at 50% 0%, #ffb36b 0%, transparent 70%), linear-gradient(180deg, #ff6b6b 0%, #b23a8a 45%, #2a1250 100%)" },
     ocean: { name: "Océano", css: "radial-gradient(ellipse 110% 50% at 50% 100%, #67e8f9 0%, transparent 65%), linear-gradient(180deg, #0b1d4a 0%, #0f4c8a 55%, #0a7bb8 100%)" },
@@ -5093,7 +5094,8 @@
     screenEl.classList.toggle("reduce-motion", prefs.reduceMotion);
     screenEl.classList.toggle("reduce-transparency", prefs.reduceTransparency);
     $("nightShiftLayer").classList.toggle("on", prefs.nightShift);
-    const wp = WALLPAPERS[prefs.wallpaper] || WALLPAPERS.default;
+    let wp = WALLPAPERS[prefs.wallpaper] || WALLPAPERS.default;
+    if (wp.min27 && !iosAtLeast(27, 0)) wp = WALLPAPERS.default;
     $("iosHomeScreen").style.background = wp.css;
     $("sbBatteryLevel").classList.toggle("lowpower", prefs.lowPower && !sys.battery.charging);
     $("ccBattIcon").style.filter = prefs.lowPower ? "sepia(1) saturate(8) hue-rotate(5deg)" : "";
@@ -5638,6 +5640,7 @@
       setTimeout(() => ov.classList.add("logo-only"), 2400);
       setTimeout(() => {
         prefs.iosVersion = tgt.ver;
+        if (tgt.ver === "27.0") prefs.wallpaper = "ios27";
         prefs.swState = "uptodate";
         prefs.swBytes = 0;
         prefs.swNextAt = tgt.ver === "27.0" ? Date.now() + 25000 : 0;
@@ -6663,7 +6666,7 @@
     if (r.type === "wallpapers") {
       const g = document.createElement("div");
       g.className = "st-wallpapers";
-      Object.keys(WALLPAPERS).forEach((k) => {
+      Object.keys(WALLPAPERS).filter((k) => !WALLPAPERS[k].min27 || iosAtLeast(27, 0)).forEach((k) => {
         const w = document.createElement("button");
         w.type = "button";
         w.className = "st-wall" + (prefs.wallpaper === k ? " active" : "");
