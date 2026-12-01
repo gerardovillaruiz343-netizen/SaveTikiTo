@@ -8651,3 +8651,11 @@ h3,
 .settings-screen:not(.light) .st-back::before {
   display: none;
 }
+
+.icon-settings.has-img {
+  background: url(https://i.ibb.co/qMqJKP84/IMG-6b442ac9-d081-4204-a0d6-f85dd5039daf.jpg) center / cover no-repeat !important;
+}
+
+.icon-settings.has-img svg {
+  display: none;
+}

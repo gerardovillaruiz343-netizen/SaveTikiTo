@@ -8833,7 +8833,14 @@
     });
   }
 
+  function initSettingsIcon() {
+    const im = new Image();
+    im.onload = () => document.querySelectorAll(".icon-settings").forEach((e) => e.classList.add("has-img"));
+    im.src = "https://i.ibb.co/qMqJKP84/IMG-6b442ac9-d081-4204-a0d6-f85dd5039daf.jpg";
+  }
+
   function initApps() {
+    initSettingsIcon();
     kbInit();
     swiInit();
     ooInit();
