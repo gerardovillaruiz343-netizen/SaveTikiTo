@@ -8834,9 +8834,11 @@
   }
 
   function initSettingsIcon() {
-    const im = new Image();
-    im.onload = () => document.querySelectorAll(".icon-settings").forEach((e) => e.classList.add("has-img"));
-    im.src = "https://i.ibb.co/qMqJKP84/IMG-6b442ac9-d081-4204-a0d6-f85dd5039daf.jpg";
+    [["settings", "https://i.ibb.co/qMqJKP84/IMG-6b442ac9-d081-4204-a0d6-f85dd5039daf.jpg"], ["appstore", "https://i.ibb.co/zhMxqQpS/IMG-bffc881e-ffef-4cae-87be-f0f3bdbdee67.webp"]].forEach((x) => {
+      const im = new Image();
+      im.onload = () => document.querySelectorAll(".icon-" + x[0]).forEach((e) => e.classList.add("has-img"));
+      im.src = x[1];
+    });
   }
 
   function initApps() {
