@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" id="metaThemeColor" content="#121318">
+  <title>SaveTikiTo - Descarga Videos de TikTok y YouTube Sin Marca de Agua</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="apps.css">
+</head>
+<body>
+  <header class="navbar-wrap">
+    <div class="container">
+      <div class="navbar-pill">
+        <a href="#" class="logo">
+          <span class="logo-icon">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </span>
+          <span>SaveTikiTo</span>
+        </a>
+        <nav class="nav-links">
+          <a href="#caracteristicas" class="nav-chip">Funciones</a>
+          <a href="#instalar" class="nav-chip">Cómo instalar</a>
+          <a href="https://save-tiki-to.netlify.app" target="_blank" rel="noopener noreferrer" class="btn-nav-web">Probar Web</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-text">
+          <div class="m3-badge">
+            <span class="m3-badge-dot"></span>
+            Android APK Oficial • Material 3 Expressive
+          </div>
+          <h1>Descarga videos de <span class="highlight-pill pill-tiktok">TikTok</span> y <span class="highlight-pill pill-youtube">YouTube</span> sin marca de agua</h1>
+          <p class="hero-subtitle">
+            Guarda tus videos favoritos en máxima calidad (Full HD / 4K), carruseles de fotos y audio MP3 al instante. Prueba la app real directamente dentro del teléfono.
+          </p>
+          <div class="hero-actions">
+            <a href="SaveTikiTo.apk" download="SaveTikiTo.apk" class="landing-btn landing-btn-filled" id="mainDownloadBtn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Descargar SaveTikiTo.apk</span>
+            </a>
+            <a href="https://save-tiki-to.netlify.app" target="_blank" rel="noopener noreferrer" class="landing-btn landing-btn-tonal">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+              <span>Abrir Web Completa</span>
+            </a>
+          </div>
+          <div class="hero-chips">
+            <span class="meta-chip">Sin marca de agua</span>
+            <span class="meta-chip">1080p / 4K Real</span>
+            <span class="meta-chip">Cuentas y Hashtags</span>
+            <span class="meta-chip">100% Gratis</span>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="iphone-14-pro-max">
+            <span class="hw-btn hw-mute" title="Silencio"></span>
+            <span class="hw-btn hw-vol-up" title="Subir volumen"></span>
+            <span class="hw-btn hw-vol-down" title="Bajar volumen"></span>
+            <span class="hw-btn hw-power" title="Encendido / Apagado"></span>
+
+            <div class="iphone-bezel">
+              <div class="iphone-screen" id="iphoneScreen">
+                <div class="status-bar">
+                  <span class="status-time" id="sbTime">10:00</span>
+                  <div class="status-icons">
+                    <span class="sb-extra" id="sbExtra"></span>
+                    <span class="sb-airplane hidden" id="sbAirplane"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-5z"/></svg></span>
+                    <span class="signal-bars" id="sbSignal">
+                      <i></i><i></i><i></i><i></i>
+                    </span>
+                    <span class="sb-cell-label hidden" id="sbCellLabel">5G</span>
+                    <span class="sb-wifi" id="sbWifi"><svg width="15" height="11" viewBox="0 0 24 18" fill="currentColor"><path d="M12 3.2c3.6 0 6.9 1.4 9.4 3.7l1.6-1.7C20 2.4 16.2.8 12 .8S4 2.4 1 5.2l1.6 1.7C5.1 4.6 8.4 3.2 12 3.2zm0 4.8c2.3 0 4.4.9 6 2.4l1.6-1.7C17.6 6.8 14.9 5.6 12 5.6S6.4 6.8 4.4 8.7L6 10.4C7.6 8.9 9.7 8 12 8zm0 4.8c1 0 2 .4 2.6 1.1L12 16.6l-2.6-2.7c.6-.7 1.6-1.1 2.6-1.1z"/></svg></span>
+                    <span class="battery-icon">
+                      <span class="battery-level" id="sbBatteryLevel"></span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="dynamic-island-wrap">
+                  <div class="dynamic-island" id="dynamicIsland" role="button" tabindex="0" aria-expanded="false" aria-label="Dynamic Island de SaveTikiTo">
+                    <span class="island-idle">
+                      <span class="island-sensor"></span>
+                      <span class="island-camera"></span>
+                    </span>
+                    <span class="island-expanded-content">
+                      <span class="island-app-icon">
+                        <span class="island-app-icon-inner">
+                          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 4v11"></path>
+                            <polyline points="7.5 11.5 12 16 16.5 11.5"></polyline>
+                            <line x1="6" y1="19.5" x2="18" y2="19.5"></line>
+                          </svg>
+                        </span>
+                      </span>
+                      <span class="island-text-group">
+                        <span class="island-title" id="islandTitle">Downloading "SaveTikiTo.mp4"...</span>
+                        <span class="island-subtitle" id="islandSubtitle">63.7 MB of 300 MB</span>
+                      </span>
+                      <button type="button" class="island-ring-btn" id="islandCancelBtn" aria-label="Detener descarga">
+                        <svg class="island-ring-svg" viewBox="0 0 40 40">
+                          <circle class="island-ring-track" cx="20" cy="20" r="16.5"></circle>
+                          <circle class="island-ring-fill" id="islandRingFill" cx="20" cy="20" r="16.5"></circle>
+                        </svg>
+                        <span class="island-ring-stop" id="islandRingStop"></span>
+                        <span class="island-ring-check" id="islandRingCheck">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="5 12.5 10 17.5 19 7.5"></polyline>
+                          </svg>
+                        </span>
+                      </button>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="ios-home-screen" id="iosHomeScreen" aria-hidden="true">
+                  <div class="ios-pages" id="iosPages">
+                  <div class="ios-page">
+                  <div class="ios-widgets-row">
+                    <div class="ios-widget-slot ios-widget-launch" role="button" tabindex="0" data-app="weather" aria-label="Abrir Tiempo">
+                      <div class="ios-widget ios-widget-weather" id="weatherWidget">
+                        <div class="ios-w-city" id="wwCity">Madrid</div>
+                        <div class="ios-w-temp" id="wwTemp">19°</div>
+                        <div class="ios-w-bottom">
+                          <span class="ios-w-sun" id="wwIcon">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="#ffd60a">
+                              <circle cx="12" cy="12" r="5.5"></circle>
+                              <g stroke="#ffd60a" stroke-width="2" stroke-linecap="round">
+                                <line x1="12" y1="1.5" x2="12" y2="4.2"></line>
+                                <line x1="12" y1="19.8" x2="12" y2="22.5"></line>
+                                <line x1="1.5" y1="12" x2="4.2" y2="12"></line>
+                                <line x1="19.8" y1="12" x2="22.5" y2="12"></line>
+                                <line x1="4.6" y1="4.6" x2="6.5" y2="6.5"></line>
+                                <line x1="17.5" y1="17.5" x2="19.4" y2="19.4"></line>
+                                <line x1="19.4" y1="4.6" x2="17.5" y2="6.5"></line>
+                                <line x1="6.5" y1="17.5" x2="4.6" y2="19.4"></line>
+                              </g>
+                            </svg>
+                          </span>
+                          <div class="ios-w-cond" id="wwCond">Soleado</div>
+                          <div class="ios-w-hl" id="wwHl">Máx. 24° Mín. 14°</div>
+                        </div>
+                      </div>
+                      <span class="ios-app-label">Tiempo</span>
+                    </div>
+
+                    <div class="ios-widget-slot ios-widget-launch" role="button" tabindex="0" data-app="calendar" aria-label="Abrir Calendario">
+                      <div class="ios-widget ios-widget-calendar">
+                        <div class="ios-c-day">MIÉRCOLES</div>
+                        <div class="ios-c-num">20</div>
+                        <div class="ios-c-empty" id="calWidgetText">No hay eventos hoy</div>
+                      </div>
+                      <span class="ios-app-label">Calendario</span>
+                    </div>
+                  </div>
+
+                  <div class="ios-apps-grid">
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="facetime" aria-label="Abrir FaceTime">
+                      <div class="ios-icon icon-facetime">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="#ffffff">
+                          <rect x="2.5" y="6.5" width="13.5" height="11" rx="2.8"></rect>
+                          <path d="M16.8 10.2l4.2-2.7c.6-.4 1.5.1 1.5.8v7.4c0 .7-.9 1.2-1.5.8l-4.2-2.7v-3.6z"></path>
+                        </svg>
+                      </div>
+                      <span class="ios-app-label">FaceTime</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="calendar" aria-label="Abrir Calendario">
+                      <div class="ios-icon icon-calendar">
+                        <span class="cal-day">MIÉ</span>
+                        <span class="cal-num">20</span>
+                      </div>
+                      <span class="ios-app-label">Calendario</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="photos" aria-label="Abrir Fotos">
+                      <div class="ios-icon icon-photos">
+                        <svg width="42" height="42" viewBox="0 0 48 48">
+                          <rect x="20" y="5" width="8" height="16" rx="4" fill="#ff9f0a" opacity="0.88"></rect>
+                          <rect x="20" y="27" width="8" height="16" rx="4" fill="#0a84ff" opacity="0.88"></rect>
+                          <rect x="5" y="20" width="16" height="8" rx="4" fill="#ff375f" opacity="0.88"></rect>
+                          <rect x="27" y="20" width="16" height="8" rx="4" fill="#30d158" opacity="0.88"></rect>
+                          <rect x="20" y="5" width="8" height="16" rx="4" fill="#ffd60a" opacity="0.85" transform="rotate(45 24 24)"></rect>
+                          <rect x="20" y="27" width="8" height="16" rx="4" fill="#bf5af2" opacity="0.85" transform="rotate(45 24 24)"></rect>
+                          <rect x="5" y="20" width="16" height="8" rx="4" fill="#ff453a" opacity="0.85" transform="rotate(45 24 24)"></rect>
+                          <rect x="27" y="20" width="16" height="8" rx="4" fill="#64d2ff" opacity="0.85" transform="rotate(45 24 24)"></rect>
+                        </svg>
+                      </div>
+                      <span class="ios-app-label">Fotos</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="camera" aria-label="Abrir Cámara">
+                      <div class="ios-icon icon-camera">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="#2c2c2e">
+                          <path d="M9 5.5l1.3-1.8c.3-.4.8-.7 1.3-.7h.8c.5 0 1 .3 1.3.7L15 5.5h3.5c1.7 0 3 1.3 3 3v8.5c0 1.7-1.3 3-3 3h-13c-1.7 0-3-1.3-3-3V8.5c0-1.7 1.3-3 3-3H9z"></path>
+                          <circle cx="12" cy="12.5" r="4.1" fill="#d1d1d6"></circle>
+                          <circle cx="12" cy="12.5" r="2.7" fill="#2c2c2e"></circle>
+                          <circle cx="17.8" cy="8.4" r="0.9" fill="#ffd60a"></circle>
+                        </svg>
+                      </div>
+                      <span class="ios-app-label">Cámara</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="mail" aria-label="Abrir Mail">
+                      <div class="ios-icon icon-mail">
+                        <svg width="31" height="31" viewBox="0 0 24 24" fill="none">
+                          <rect x="2.5" y="5.5" width="19" height="13" rx="2.4" fill="#ffffff"></rect>
+                          <path d="M3.2 6.8l8.8 6.4 8.8-6.4" stroke="#2396f3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                      </div>
+                      <span class="ios-app-label">Mail</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="notes" aria-label="Abrir Notas">
+                      <div class="ios-icon icon-notes">
+                        <span class="notes-top"></span>
+                        <span class="notes-line"></span>
+                        <span class="notes-line"></span>
+                        <span class="notes-line short"></span>
+                      </div>
+                      <span class="ios-app-label">Notas</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="reminders" aria-label="Abrir Recordatorios">
+                      <div class="ios-icon icon-reminders">
+                        <div class="rem-row"><span class="rem-dot blue"></span><span class="rem-bar"></span></div>
+                        <div class="rem-row"><span class="rem-dot red"></span><span class="rem-bar"></span></div>
+                        <div class="rem-row"><span class="rem-dot orange"></span><span class="rem-bar"></span></div>
+                      </div>
+                      <span class="ios-app-label">Recordatorios</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="clock" aria-label="Abrir Reloj">
+                      <div class="ios-icon icon-clock">
+                        <svg width="44" height="44" viewBox="0 0 48 48">
+                          <circle cx="24" cy="24" r="20" fill="#ffffff"></circle>
+                          <circle cx="24" cy="24" r="1.8" fill="#1c1c1e"></circle>
+                          <line x1="24" y1="24" x2="17" y2="19" stroke="#1c1c1e" stroke-width="2.2" stroke-linecap="round"></line>
+                          <line x1="24" y1="24" x2="24" y2="10.5" stroke="#1c1c1e" stroke-width="1.9" stroke-linecap="round"></line>
+                          <line x1="24" y1="26.5" x2="29.5" y2="11" stroke="#ff9500" stroke-width="1.2" stroke-linecap="round"></line>
+                        </svg>
+                      </div>
+                      <span class="ios-app-label">Reloj</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="tv" aria-label="Abrir TV">
+                      <div class="ios-icon icon-tv">
+                        <span class="tv-badge">tv</span>
+                      </div>
+                      <span class="ios-app-label">TV</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="podcasts" aria-label="Abrir Podcasts">
+                      <div class="ios-icon icon-podcasts">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round">
+                          <circle cx="12" cy="11" r="2.2" fill="#ffffff" stroke="none"></circle>
+                          <path d="M10.4 15.2c0-1.1.7-1.9 1.6-1.9s1.6.8 1.6 1.9l-.6 4.8h-2l-.6-4.8z" fill="#ffffff" stroke="none"></path>
+                          <path d="M8.1 14.3a5.2 5.2 0 1 1 7.8 0"></path>
+                          <path d="M5.4 16.4a8.6 8.6 0 1 1 13.2 0"></path>
+                        </svg>
+                      </div>
+                      <span class="ios-app-label">Podcasts</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="appstore" aria-label="Abrir App Store">
+                      <div class="ios-icon icon-appstore">
+                        <svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round">
+                          <line x1="12" y1="4.5" x2="6.2" y2="18.2"></line>
+                          <line x1="12" y1="4.5" x2="17.8" y2="18.2"></line>
+                          <line x1="5.2" y1="14.5" x2="18.8" y2="14.5"></line>
+                        </svg>
+                      </div>
+                      <span class="ios-app-label">App Store</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="maps" aria-label="Abrir Mapas">
+                      <div class="ios-icon icon-maps">
+                        <span class="maps-road-v"></span>
+                        <span class="maps-road-h"></span>
+                        <span class="maps-arrow-badge">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="#ffffff">
+                            <polygon points="12,3 20,20 12,16.5 4,20"></polygon>
+                          </svg>
+                        </span>
+                      </div>
+                      <span class="ios-app-label">Mapas</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="health" aria-label="Abrir Salud">
+                      <div class="ios-icon icon-health">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#ff2d55">
+                          <path d="M12 20.5l-1.2-1.1C6.2 15.2 3.2 12.5 3.2 9.1 3.2 6.4 5.3 4.3 8 4.3c1.5 0 3 .7 4 1.9 1-1.2 2.5-1.9 4-1.9 2.7 0 4.8 2.1 4.8 4.8 0 3.4-3 6.1-7.6 10.3L12 20.5z"></path>
+                        </svg>
+                      </div>
+                      <span class="ios-app-label">Salud</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="wallet" aria-label="Abrir Cartera">
+                      <div class="ios-icon icon-wallet">
+                        <div class="wallet-card-stack">
+                          <span class="w-strip blue"></span>
+                          <span class="w-strip yellow"></span>
+                          <span class="w-strip green"></span>
+                          <span class="w-strip red"></span>
+                          <span class="w-pocket"></span>
+                        </div>
+                      </div>
+                      <span class="ios-app-label">Cartera</span>
+                    </div>
+
+                    <button type="button" class="ios-app-item ios-app-launchable" data-app="settings" id="openSettingsAppBtn" aria-label="Abrir Ajustes">
+                      <span class="ios-icon icon-settings">
+                        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3a3a3c" stroke-width="2">
+                          <circle cx="12" cy="12" r="7.5" stroke-dasharray="2.4 1.8"></circle>
+                          <circle cx="12" cy="12" r="4.8"></circle>
+                          <circle cx="12" cy="12" r="1.6" fill="#3a3a3c"></circle>
+                        </svg>
+                      </span>
+                      <span class="ios-app-label">Ajustes</span>
+                    </button>
+
+                    <button type="button" class="ios-app-item ios-app-launchable" data-app="savetikito" id="openSaveTikiToAppBtn" aria-label="Abrir SaveTikiTo">
+                      <span class="ios-icon icon-savetikito">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M12 4v11"></path>
+                          <polyline points="7.5 11.5 12 16 16.5 11.5"></polyline>
+                          <line x1="6" y1="19.5" x2="18" y2="19.5"></line>
+                        </svg>
+                      </span>
+                      <span class="ios-app-label">SaveTikiTo</span>
+                    </button>
+                  </div>
+                  </div>
+
+                  <div class="ios-page">
+                  <div class="ios-apps-grid">
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="videos" aria-label="Abrir Videos">
+                      <div class="ios-icon icon-videos">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                          <rect x="2.6" y="5" width="18.8" height="14" rx="4.2" stroke="#ffffff" stroke-width="2"></rect>
+                          <path d="M10 9.2v5.6c0 .5.5.8.9.5l4.3-2.8c.4-.2.4-.8 0-1l-4.3-2.8c-.4-.3-.9 0-.9.5z" fill="#ffffff"></path>
+                          <circle cx="18.6" cy="5.4" r="2.6" fill="#ffd60a" stroke="#3b1ea8" stroke-width="1.2"></circle>
+                        </svg>
+                      </div>
+                      <span class="ios-app-label">Videos</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="calculator" aria-label="Abrir Calculadora">
+                      <div class="ios-icon icon-calculator">
+                        <svg width="34" height="34" viewBox="0 0 24 24">
+                          <circle cx="6.5" cy="6.5" r="2.3" fill="#a5a5a5"></circle>
+                          <circle cx="12" cy="6.5" r="2.3" fill="#a5a5a5"></circle>
+                          <circle cx="17.5" cy="6.5" r="2.3" fill="#ff9f0a"></circle>
+                          <circle cx="6.5" cy="12" r="2.3" fill="#505055"></circle>
+                          <circle cx="12" cy="12" r="2.3" fill="#505055"></circle>
+                          <circle cx="17.5" cy="12" r="2.3" fill="#ff9f0a"></circle>
+                          <rect x="4.2" y="15.2" width="10.1" height="4.6" rx="2.3" fill="#505055"></rect>
+                          <circle cx="17.5" cy="17.5" r="2.3" fill="#ff9f0a"></circle>
+                        </svg>
+                      </div>
+                      <span class="ios-app-label">Calculadora</span>
+                    </div>
+
+                    <div class="ios-app-item ios-app-launchable" role="button" tabindex="0" data-app="weather" aria-label="Abrir Tiempo">
+                      <div class="ios-icon icon-weather">
+                        <svg width="34" height="34" viewBox="0 0 24 24">
+                          <circle cx="9" cy="8.6" r="4.2" fill="#ffd60a"></circle>
+                          <path d="M8.2 19.4h9.3a3.6 3.6 0 0 0 .4-7.2 5 5 0 0 0-9.6 1.1 3.1 3.1 0 0 0-.1 6.1z" fill="#ffffff"></path>
+                        </svg>
+                      </div>
+                      <span class="ios-app-label">Tiempo</span>
+                    </div>
+                  </div>
+                  </div>
+                  </div>
+
+                  <div class="ios-search-pill" id="iosSearchPill" role="button" tabindex="0" aria-label="Buscar">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+                      <circle cx="11" cy="11" r="7"></circle>
+                      <line x1="16.6" y1="16.6" x2="21" y2="21"></line>
+                    </svg>
+                    <span id="iosSearchPillText">Buscar</span>
+                    <span class="ios-page-dots" id="iosPageDots"><i class="on"></i><i></i></span>
+                  </div>
+
+                  <div class="ios-dock">
+                    <div class="ios-dock-item ios-app-launchable" role="button" tabindex="0" data-app="phone" aria-label="Abrir Teléfono">
+                      <div class="ios-icon icon-phone">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="#ffffff">
+                          <path d="M6.6 10.8a15.3 15.3 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.7 21 3 13.3 3 3.7c0-.6.4-1 1-1h3.4c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.2 1.1l-2.2 2.2z"></path>
+                        </svg>
+                      </div>
+                    </div>
+
+                    <div class="ios-dock-item ios-app-launchable" role="button" tabindex="0" data-app="safari" aria-label="Abrir Safari">
+                      <div class="ios-icon icon-safari">
+                        <span class="safari-dial">
+                          <span class="safari-needle"></span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="ios-dock-item ios-app-launchable" role="button" tabindex="0" data-app="messages" aria-label="Abrir Mensajes">
+                      <div class="ios-icon icon-messages">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="#ffffff">
+                          <path d="M12 4C6.8 4 2.8 7.4 2.8 11.7c0 2.3 1.2 4.4 3.2 5.8-.2 1.1-.8 2.2-1.5 2.9 1.6-.1 3.3-.7 4.4-1.4 1 .3 2 .4 3.1.4 5.2 0 9.2-3.4 9.2-7.7S17.2 4 12 4z"></path>
+                        </svg>
+                      </div>
+                    </div>
+
+                    <div class="ios-dock-item ios-app-launchable" role="button" tabindex="0" data-app="music" aria-label="Abrir Música">
+                      <div class="ios-icon icon-music">
+                        <svg width="29" height="29" viewBox="0 0 24 24" fill="#ffffff">
+                          <path d="M18.5 4.2l-9.5 1.8v10.2a3.1 3.1 0 1 0 1.8 2.8V9.4l6.2-1.2v6.6a3.1 3.1 0 1 0 1.8 2.8V4.2h-.3z"></path>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="phone-app-root" id="phoneAppRoot" data-theme="dark">
+                  <div class="app-shell">
+                    <header class="editorial-topbar">
+                      <div class="emblem-badge shape-cookie9">
+                        <span class="glyph" data-icon="download"></span>
+                      </div>
+                      <div class="topbar-titles">
+                        <h2 class="app-title">SaveTikiTO</h2>
+                        <p class="app-subtitle">Material Expressive 3 • Sin marca de agua</p>
+                      </div>
+                      <button type="button" id="topQueueBtn" class="top-circle-btn spring-press" aria-label="Cola de descargas">
+                        <span class="glyph" data-icon="queue"></span>
+                        <span id="topQueueDot" class="queue-badge-dot hidden">0</span>
+                      </button>
+                      <button type="button" id="topThemeBtn" class="top-circle-btn secondary-fill spring-press" aria-label="Cambiar tema">
+                        <span class="glyph" data-icon="theme"></span>
+                      </button>
+                      <button type="button" id="topSettingsBtn" class="top-burst-btn shape-softburst spring-press" aria-label="Ajustes">
+                        <span class="glyph" data-icon="settings"></span>
+                      </button>
+                    </header>
+
+                    <div class="page-and-dock-host">
+                      <section id="homeTab" class="tab-screen active-tab">
+                        <div class="tab-scroll-inner">
+                          <div class="search-pill-box">
+                            <span class="glyph lead-glyph" data-icon="link"></span>
+                            <input type="text" id="urlInput" class="pill-text-input" placeholder="Pega enlace de TikTok o @cuenta..." autocomplete="off">
+                            <button type="button" id="clearUrlBtn" class="mini-clear-circle spring-press" aria-label="Limpiar enlace">
+                              <span class="glyph" data-icon="close"></span>
+                            </button>
+                          </div>
+
+                          <div class="segmented-action-row">
+                            <button type="button" id="pasteBtn" class="m3-btn seg-left-btn secondary-tonal spring-press">
+                              <span class="glyph" data-icon="paste"></span>
+                              <span>Pegar</span>
+                            </button>
+                            <button type="button" id="searchBtn" class="m3-btn seg-right-btn primary-filled spring-press">
+                              <span class="glyph" data-icon="search"></span>
+                              <span>Buscar</span>
+                            </button>
+                          </div>
+
+                          <div id="smartClipboardBanner" class="smart-clipboard-banner hidden">
+                            <span class="glyph" data-icon="link"></span>
+                            <div class="clipboard-banner-texts">
+                              <div class="clipboard-banner-title">Enlace de TikTok detectado</div>
+                              <div id="smartClipboardUrl" class="clipboard-banner-url"></div>
+                            </div>
+                            <button type="button" id="openClipboardBtn" class="m3-btn pill-small-btn primary-filled spring-press">Abrir</button>
+                            <button type="button" id="dismissClipboardBtn" class="icon-dismiss-btn spring-press" aria-label="Descartar">
+                              <span class="glyph" data-icon="close"></span>
+                            </button>
+                          </div>
+
+                          <div id="previewSection" class="preview-editorial-wrap hidden">
+                            <div id="editorialOuterCard" class="editorial-outer-card">
+                              <div class="art-stage-card">
+                                <img id="singlePreviewImage" class="stage-cover-img" alt="Vista previa">
+                                <video id="inlinePreviewVideo" class="stage-inline-video hidden" playsinline loop></video>
+                                <button type="button" id="toggleInlineVideoBtn" class="stage-play-pill spring-press hidden" aria-label="Reproducir vista previa">
+                                  <span id="inlineVideoPlayGlyph" class="glyph" data-icon="open"></span>
+                                </button>
+
+                                <div id="slideCarouselViewport" class="slide-carousel-viewport hidden">
+                                  <div id="slideCarouselTrack" class="slide-carousel-track"></div>
+                                  <button type="button" id="carouselPrevBtn" class="carousel-Zone-arrow prev spring-press" aria-label="Anterior">‹</button>
+                                  <button type="button" id="carouselNextBtn" class="carousel-Zone-arrow next spring-press" aria-label="Siguiente">›</button>
+                                </div>
+
+                                <span id="mediaTypeChip" class="stage-chip-top-left">Video HD • Sin marca</span>
+                                <span id="counterOrDurationChip" class="stage-chip-top-right hidden">0:00</span>
+                                <div id="pagerDotsRow" class="stage-pager-dots hidden"></div>
+                              </div>
+
+                              <div class="editorial-meta-block">
+                                <div class="author-row">
+                                  <div class="avatar-ring">
+                                    <img id="authorAvatarImg" class="avatar-circle-img" alt="Avatar">
+                                  </div>
+                                  <div id="authorProfileJump" class="author-texts">
+                                    <div id="authorNameText" class="author-name">Creador</div>
+                                    <div id="authorHandleText" class="author-handle">@usuario • Abrir perfil</div>
+                                  </div>
+                                  <span id="statsChipText" class="likes-chip">0 me gusta</span>
+                                </div>
+
+                                <p id="captionText" class="post-caption-text"></p>
+
+                                <div class="music-marquee-strip">
+                                  <div id="musicFlowerBadge" class="music-flower-badge shape-flower">
+                                    <span class="glyph" data-icon="audio"></span>
+                                  </div>
+                                  <div class="marquee-viewport">
+                                    <div id="musicMarqueeText" class="marquee-text">Sonido original</div>
+                                  </div>
+                                </div>
+
+                                <div class="extra-hd-assets-row">
+                                  <button type="button" id="saveCoverHdChip" class="small-asset-chip spring-press">Portada HD</button>
+                                  <button type="button" id="saveAvatarHdChip" class="small-asset-chip spring-press">Avatar HD</button>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div id="slideSelectorCard" class="slide-selector-card hidden">
+                              <div class="slide-selector-header">
+                                <span class="slide-selector-title">Seleccionar fotos del carrusel</span>
+                                <button type="button" id="toggleSelectAllSlidesChip" class="tonal-mini-chip spring-press">Limpiar</button>
+                              </div>
+                              <div id="slideNumberChipsRow" class="horizontal-chips-scroll"></div>
+                            </div>
+
+                            <button type="button" id="primaryActionBtn" class="m3-btn stack-top-btn primary-filled spring-press">
+                              <span id="primaryActionGlyph" class="glyph" data-icon="video"></span>
+                              <span id="primaryActionLabel">Descargar Video HD (.mp4)</span>
+                            </button>
+                            <button type="button" id="secondaryActionBtn" class="m3-btn stack-bottom-btn secondary-tonal spring-press">
+                              <span id="secondaryActionGlyph" class="glyph" data-icon="audio"></span>
+                              <span id="secondaryActionLabel">Descargar Audio (.mp3)</span>
+                            </button>
+                            <button type="button" id="thirdSlideshowMp4Btn" class="m3-btn stack-bottom-btn tertiary-tonal spring-press hidden">
+                              <span class="glyph" data-icon="video"></span>
+                              <span>Crear Video del Carrusel (.mp4)</span>
+                            </button>
+                            <button type="button" id="trimBeforeSaveBtn" class="m3-btn pill-trim-btn surface-high-btn spring-press">
+                              <span class="glyph" data-icon="scissors"></span>
+                              <span>Recortar tramo antes de guardar</span>
+                            </button>
+                          </div>
+
+                          <div id="historySection" class="history-strip-section hidden">
+                            <div class="section-row-header">
+                              <span class="glyph primary-tint" data-icon="history"></span>
+                              <span class="section-row-title">Recientes</span>
+                              <button type="button" id="clearHistoryBtn" class="text-action-btn spring-press">Limpiar</button>
+                            </div>
+                            <div id="historyItemsRow" class="horizontal-cards-scroll"></div>
+                          </div>
+
+                          <div id="bentoEmptySection" class="koda-bento-showcase">
+                            <div id="bentoJumpAccountsTile" class="bento-hero-tile spring-press">
+                              <div class="bento-shape-badge shape-sunny primary-container-fill">
+                                <span class="glyph" data-icon="user"></span>
+                              </div>
+                              <div class="bento-tile-texts">
+                                <div class="bento-hero-title">Explorar Cuentas y Temas</div>
+                                <div class="bento-tile-desc">Busca @perfiles, compartidos, publicados y #hashtags sin marca de agua.</div>
+                              </div>
+                            </div>
+
+                            <div class="bento-middle-grid">
+                              <div class="bento-mini-card">
+                                <div class="bento-mini-badge shape-clover4 secondary-container-fill">
+                                  <span class="glyph" data-icon="video"></span>
+                                </div>
+                                <div class="bento-mini-title">Video HD Real</div>
+                                <div class="bento-tile-desc">Flujo limpio en 1080p sin logotipo.</div>
+                              </div>
+                              <div class="bento-mini-card">
+                                <div class="bento-mini-badge shape-flower tertiary-container-fill">
+                                  <span class="glyph" data-icon="carousel"></span>
+                                </div>
+                                <div class="bento-mini-title">Carruseles & MP3</div>
+                                <div class="bento-tile-desc">Elige fotos exactas o audio original.</div>
+                              </div>
+                            </div>
+
+                            <div class="bento-bottom-tile">
+                              <div class="bento-mini-badge shape-cookie9 primary-container-fill">
+                                <span class="glyph" data-icon="scissors"></span>
+                              </div>
+                              <div class="bento-tile-texts">
+                                <div class="bento-mini-title">Recortador y Visor Integrado</div>
+                                <div class="bento-tile-desc">Al descargar desde esta demo, la animación aparece en la Dynamic Island.</div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </section>
+
+                      <section id="accountsTab" class="tab-screen">
+                        <div id="accountSearchSubView" class="accounts-subview">
+                          <div class="search-pill-box">
+                            <span id="exploreLeadGlyph" class="glyph lead-glyph" data-icon="user"></span>
+                            <input type="text" id="accountSearchInput" class="pill-text-input" placeholder="Buscar @cuenta o nombre..." autocomplete="off">
+                            <button type="button" id="clearAccSearchBtn" class="mini-clear-circle spring-press" aria-label="Limpiar búsqueda">
+                              <span class="glyph" data-icon="close"></span>
+                            </button>
+                          </div>
+
+                          <div class="explore-mode-row">
+                            <button type="button" id="exploreModeAccountsBtn" class="m3-btn explore-seg-left active-seg spring-press">
+                              <span class="glyph" data-icon="user"></span>
+                              <span>Cuentas</span>
+                            </button>
+                            <button type="button" id="exploreModeTopicsBtn" class="m3-btn explore-seg-right spring-press">
+                              <span class="glyph" data-icon="hash"></span>
+                              <span>Temas / #</span>
+                            </button>
+                          </div>
+
+                          <button type="button" id="doExploreSearchBtn" class="m3-btn full-pill-search-btn primary-filled spring-press">
+                            <span class="glyph" data-icon="search"></span>
+                            <span id="doExploreSearchLabel">Buscar cuentas</span>
+                          </button>
+
+                          <div id="favoriteAccountsSection" class="favorites-strip-wrap hidden">
+                            <div class="favorites-strip-label">Cuentas Favoritas</div>
+                            <div id="favoriteAccountsRow" class="horizontal-chips-scroll"></div>
+                          </div>
+
+                          <div id="accountSearchEmptyText" class="empty-hint-text">
+                            Busca cualquier @usuario o tema para explorar videos, carruseles y compartidos.
+                          </div>
+
+                          <div id="accountResultsList" class="account-results-list hidden"></div>
+
+                          <div id="topicResultsWrap" class="hidden">
+                            <div class="topic-toolbar-row">
+                              <span id="topicHeaderLabel" class="topic-header-label">#tema</span>
+                              <button type="button" id="topicMultiSelectChip" class="surface-mini-chip spring-press">Elegir varios</button>
+                              <button type="button" id="openTopicSwipeBtn" class="tonal-mini-chip spring-press">Visor</button>
+                            </div>
+                            <div id="topicBatchRow" class="batch-bar-row hidden">
+                              <button type="button" id="topicBatchMp4Btn" class="m3-btn seg-left-btn primary-filled spring-press">
+                                <span class="glyph" data-icon="video"></span>
+                                <span id="topicBatchMp4Label">Bajar (0)</span>
+                              </button>
+                              <button type="button" id="topicBatchMp3Btn" class="m3-btn seg-right-btn secondary-tonal spring-press">
+                                <span class="glyph" data-icon="audio"></span>
+                                <span>Solo Audio</span>
+                              </button>
+                            </div>
+                            <div id="topicGrid" class="media-two-col-grid"></div>
+                            <button type="button" id="loadMoreTopicBtn" class="m3-btn load-more-btn surface-high-btn spring-press hidden">Cargar más resultados</button>
+                          </div>
+                        </div>
+
+                        <div id="accountProfileSubView" class="accounts-subview hidden">
+                          <div class="profile-top-nav-row">
+                            <button type="button" id="profileBackBtn" class="pill-back-btn spring-press">
+                              <span class="glyph" data-icon="back"></span>
+                              <span>Volver</span>
+                            </button>
+                            <div class="flex-spacer"></div>
+                            <button type="button" id="saveProfileAvatarChip" class="surface-mini-chip spring-press">Avatar HD</button>
+                            <button type="button" id="openSwipeRepostsBtn" class="tertiary-mini-chip spring-press hidden">Visor</button>
+                          </div>
+
+                          <div class="creator-profile-card">
+                            <div class="avatar-ring large">
+                              <img id="profileAvatarImg" class="avatar-circle-img" alt="Perfil">
+                            </div>
+                            <div class="creator-profile-info">
+                              <div id="profileNameText" class="creator-profile-name">Cuenta</div>
+                              <div id="profileHandleText" class="creator-profile-handle">@usuario</div>
+                              <div id="profileStatsText" class="creator-profile-stats">0 publicaciones</div>
+                            </div>
+                            <button type="button" id="favoriteToggleBtn" class="fav-star-btn shape-cookie9 spring-press" aria-label="Favorito">
+                              <span id="favoriteToggleGlyph" class="glyph" data-icon="star_outline"></span>
+                            </button>
+                          </div>
+
+                          <div class="explore-mode-row">
+                            <button type="button" id="tabCompartidosBtn" class="m3-btn explore-seg-left active-seg spring-press">
+                              <span class="glyph" data-icon="repost"></span>
+                              <span>Compartidos</span>
+                            </button>
+                            <button type="button" id="tabPublicadosBtn" class="m3-btn explore-seg-right spring-press">
+                              <span class="glyph" data-icon="video"></span>
+                              <span>Publicados</span>
+                            </button>
+                          </div>
+
+                          <div class="profile-mode-toolbar">
+                            <button type="button" id="multiSelectToggleChip" class="surface-mini-chip spring-press">Elegir varios</button>
+                            <button type="button" id="selectAllGridChip" class="tonal-mini-chip spring-press hidden">Todos</button>
+                          </div>
+
+                          <div id="batchActionRow" class="batch-bar-row hidden">
+                            <button type="button" id="batchPrimaryBtn" class="m3-btn seg-left-btn primary-filled spring-press">
+                              <span class="glyph" data-icon="download"></span>
+                              <span id="batchPrimaryLabel">Bajar (0)</span>
+                            </button>
+                            <button type="button" id="batchAudioBtn" class="m3-btn seg-right-btn secondary-tonal spring-press">
+                              <span class="glyph" data-icon="audio"></span>
+                              <span>Solo Audio</span>
+                            </button>
+                          </div>
+
+                          <div id="repostsEmptyText" class="empty-hint-text hidden">No hay publicaciones públicas disponibles en esta pestaña.</div>
+                          <div id="repostsGrid" class="media-two-col-grid"></div>
+                          <button type="button" id="loadMoreRepostsBtn" class="m3-btn load-more-btn surface-high-btn spring-press hidden">
+                            <span id="loadMoreRepostsLabel">Cargar más compartidos</span>
+                          </button>
+                        </div>
+                      </section>
+
+                      <section id="libraryTab" class="tab-screen">
+                        <div class="library-inner-col">
+                          <div class="library-header-card">
+                            <div class="library-header-texts">
+                              <div class="library-header-title">Biblioteca SaveTikiTO</div>
+                              <div id="savedFolderSubText" class="library-header-sub">Download/SaveTikiTO/</div>
+                            </div>
+                            <span id="savedCountChip" class="library-count-chip">0 ítems</span>
+                          </div>
+
+                          <div class="library-tools-row">
+                            <div class="library-filter-input-box">
+                              <span class="glyph" data-icon="search"></span>
+                              <input type="text" id="librarySearchInput" placeholder="Filtrar guardados...">
+                            </div>
+                            <button type="button" id="librarySortChip" class="surface-mini-chip spring-press">Recientes</button>
+                            <button type="button" id="libraryMultiSelectChip" class="tonal-mini-chip spring-press">Elegir</button>
+                            <button type="button" id="librarySelectAllChip" class="tertiary-mini-chip spring-press hidden">Todos</button>
+                          </div>
+
+                          <div class="library-chips-scroll-row">
+                            <button type="button" class="lib-filter-chip active spring-press" data-filter="0">Todos</button>
+                            <button type="button" class="lib-filter-chip spring-press" data-filter="1">Videos</button>
+                            <button type="button" class="lib-filter-chip spring-press" data-filter="2">Audios</button>
+                            <button type="button" class="lib-filter-chip spring-press" data-filter="3">Imágenes</button>
+                            <button type="button" id="playAllMusicBtn" class="m3-btn music-pill-left primary-filled spring-press">
+                              <span class="glyph" data-icon="open"></span>
+                              <span>Música</span>
+                            </button>
+                            <button type="button" id="shuffleMusicBtn" class="m3-btn music-pill-right secondary-tonal spring-press">
+                              <span class="glyph" data-icon="shuffle"></span>
+                            </button>
+                          </div>
+
+                          <div id="libraryBatchBar" class="batch-bar-row hidden">
+                            <button type="button" id="libraryBatchShareBtn" class="m3-btn seg-left-btn primary-filled spring-press">
+                              <span class="glyph" data-icon="share"></span>
+                              <span id="libraryBatchShareLabel">Descargar (0)</span>
+                            </button>
+                            <button type="button" id="libraryBatchDeleteBtn" class="m3-btn seg-right-btn tertiary-tonal spring-press">
+                              <span class="glyph" data-icon="trash"></span>
+                              <span id="libraryBatchDeleteLabel">Eliminar (0)</span>
+                            </button>
+                          </div>
+
+                          <div id="savedEmptyText" class="empty-hint-text">
+                            Modo vista previa activo: las descargas se muestran animadas en la Dynamic Island sin guardar archivos en tu equipo.
+                          </div>
+                          <div id="savedGrid" class="media-two-col-grid hidden"></div>
+                        </div>
+                      </section>
+
+                      <div class="bottom-floating-stack">
+                        <button type="button" id="floatingQueuePill" class="floating-queue-pill spring-press hidden">
+                          <canvas id="miniQueueMorphCanvas" width="22" height="22"></canvas>
+                          <span id="floatingQueueText">Descargando...</span>
+                        </button>
+
+                        <div id="miniPlayerCard" class="mini-player-card hidden">
+                          <div id="miniPlayerOpenArea" class="mini-player-flower shape-flower">
+                            <span class="glyph" data-icon="audio"></span>
+                          </div>
+                          <div id="miniPlayerTitleText" class="mini-player-title">Audio</div>
+                          <button type="button" id="miniPlayerPrevBtn" class="mini-transport-icon spring-press" aria-label="Anterior">
+                            <span class="glyph" data-icon="prev"></span>
+                          </button>
+                          <button type="button" id="miniPlayerPlayBtn" class="mini-play-circle spring-press" aria-label="Reproducir o pausar">
+                            <span id="miniPlayerPlayGlyph" class="glyph" data-icon="open"></span>
+                          </button>
+                          <button type="button" id="miniPlayerNextBtn" class="mini-transport-icon spring-press" aria-label="Siguiente">
+                            <span class="glyph" data-icon="next"></span>
+                          </button>
+                          <button type="button" id="miniPlayerCloseBtn" class="mini-transport-icon spring-press" aria-label="Cerrar">
+                            <span class="glyph" data-icon="close"></span>
+                          </button>
+                        </div>
+
+                        <nav class="floating-dock-card">
+                          <button type="button" id="navHomePill" class="dock-nav-pill active spring-press">
+                            <span class="glyph" data-icon="home"></span>
+                            <span>Inicio</span>
+                          </button>
+                          <button type="button" id="navAccountsPill" class="dock-nav-pill spring-press">
+                            <span class="glyph" data-icon="user"></span>
+                            <span>Explorar</span>
+                          </button>
+                          <button type="button" id="navLibraryPill" class="dock-nav-pill spring-press">
+                            <span class="glyph" data-icon="library"></span>
+                            <span>Biblioteca</span>
+                          </button>
+                        </nav>
+                      </div>
+                    </div>
+
+                    <div class="copyright-footer-bar">SaveTikiTO • Vista interactiva</div>
+
+                    <div id="repostSwipeOverlay" class="fullscreen-overlay hidden">
+                      <div class="overlay-column-full">
+                        <div class="swipe-feed-topbar">
+                          <button type="button" id="closeSwipeFeedBtn" class="top-circle-btn spring-press" aria-label="Cerrar visor">
+                            <span class="glyph" data-icon="back"></span>
+                          </button>
+                          <span id="feedHeaderTitleText" class="topic-header-label">Visor</span>
+                          <span id="feedHeaderCounterText" class="feed-counter-chip">1 / 1</span>
+                          <div class="swipe-nav-arrows">
+                            <button type="button" id="swipePrevItemBtn" class="top-circle-btn small spring-press" aria-label="Anterior">↑</button>
+                            <button type="button" id="swipeNextItemBtn" class="top-circle-btn small spring-press" aria-label="Siguiente">↓</button>
+                          </div>
+                        </div>
+                        <div id="verticalSwipePager" class="vertical-swipe-pager"></div>
+                      </div>
+                    </div>
+
+                    <div id="internalPlayerOverlay" class="fullscreen-overlay hidden">
+                      <div class="overlay-column-full">
+                        <div class="swipe-feed-topbar">
+                          <button type="button" id="closePlayerOverlayBtn" class="top-circle-btn spring-press" aria-label="Cerrar reproductor">
+                            <span class="glyph" data-icon="close"></span>
+                          </button>
+                          <div class="player-header-titles">
+                            <div id="playerHeaderTitle" class="player-file-title">Archivo</div>
+                            <div id="playerPlaylistSubText" class="player-playlist-sub hidden"></div>
+                          </div>
+                          <button type="button" id="playerMinimizeBtn" class="top-circle-btn secondary-fill spring-press hidden" aria-label="Minimizar">↓</button>
+                        </div>
+
+                        <div class="koda-player-stage-card">
+                          <video id="kodaVideoElement" class="koda-video-el hidden" playsinline></video>
+                          <audio id="kodaAudioElement" class="hidden"></audio>
+                          <div id="kodaZoomContainer" class="koda-zoom-container hidden">
+                            <img id="kodaZoomImage" class="koda-zoom-img" alt="Zoom">
+                          </div>
+                          <div id="kodaAudioDisc" class="koda-audio-disc shape-flower hidden">
+                            <span class="glyph large-audio-glyph" data-icon="audio"></span>
+                          </div>
+                        </div>
+
+                        <div id="kodaTransportSection" class="koda-transport-panel">
+                          <div class="wavy-scrub-stack">
+                            <canvas id="playerWavyCanvas" class="wavy-progress-canvas"></canvas>
+                            <input type="range" id="playerScrubInput" class="invisible-scrub-range" min="0" max="1000" value="0">
+                          </div>
+                          <div class="transport-time-row">
+                            <span id="playerElapsedText">0:00</span>
+                            <span id="playerDurationText">0:00</span>
+                          </div>
+                          <div class="transport-controls-row">
+                            <button type="button" id="playerPrevBtn" class="player-circle-ctrl spring-press hidden" aria-label="Anterior">
+                              <span class="glyph" data-icon="prev"></span>
+                            </button>
+                            <button type="button" id="playerPlayPauseBtn" class="player-main-play-btn shape-cookie9 spring-press" aria-label="Reproducir o pausar">
+                              <span id="playerPlayPauseGlyph" class="glyph" data-icon="open"></span>
+                            </button>
+                            <button type="button" id="playerNextBtn" class="player-circle-ctrl spring-press hidden" aria-label="Siguiente">
+                              <span class="glyph" data-icon="next"></span>
+                            </button>
+                          </div>
+                          <div class="player-extra-actions-row">
+                            <button type="button" id="playerTrimBtn" class="m3-btn seg-left-btn surface-high-btn spring-press">
+                              <span class="glyph" data-icon="scissors"></span>
+                              <span>Recortar</span>
+                            </button>
+                            <button type="button" id="playerDownloadFileBtn" class="m3-btn seg-mid-btn secondary-tonal spring-press">
+                              <span class="glyph" data-icon="download"></span>
+                            </button>
+                            <button type="button" id="playerShareBtn" class="m3-btn seg-right-btn primary-filled spring-press">
+                              <span class="glyph" data-icon="share"></span>
+                              <span>Compartir</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div id="queueSheetOverlay" class="scrim-overlay hidden">
+                      <div class="expressive-modal-card scrollable-sheet">
+                        <div class="queue-morph-host">
+                          <canvas id="queueMorphCanvas" width="84" height="84" class="hidden"></canvas>
+                          <div id="queueDoneBadge" class="queue-done-badge shape-cookie9">
+                            <span class="glyph" data-icon="check"></span>
+                          </div>
+                        </div>
+                        <h3 id="queueHeaderTitle" class="sheet-center-title">Cola vacía</h3>
+                        <p id="queueActiveDetail" class="sheet-center-sub">Las descargas simuladas se muestran en la Dynamic Island.</p>
+                        <canvas id="queueWavyCanvas" class="wavy-progress-canvas"></canvas>
+                        <div id="queueTasksListContainer" class="queue-tasks-list"></div>
+                        <div class="segmented-action-row compact-top">
+                          <button type="button" id="clearDoneQueueBtn" class="m3-btn seg-left-btn secondary-tonal spring-press">Limpiar</button>
+                          <button type="button" id="hideQueueSheetBtn" class="m3-btn seg-right-btn primary-filled spring-press">Cerrar</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div id="settingsSheetOverlay" class="scrim-overlay hidden">
+                      <div class="expressive-modal-card scrollable-sheet">
+                        <div class="sheet-top-row">
+                          <div class="emblem-badge shape-softburst">
+                            <span class="glyph" data-icon="settings"></span>
+                          </div>
+                          <div class="sheet-head-texts">
+                            <div class="sheet-title-bold">Ajustes Expressive</div>
+                            <div class="sheet-sub-muted">Calidad, formato y tema de SaveTikiTO</div>
+                          </div>
+                          <button type="button" id="closeSettingsBtn" class="top-circle-btn spring-press" aria-label="Cerrar ajustes">
+                            <span class="glyph" data-icon="close"></span>
+                          </button>
+                        </div>
+
+                        <div class="settings-section-label">Calidad de video</div>
+                        <div class="settings-seg-row">
+                          <button type="button" id="setQualHdBtn" class="m3-btn seg-left-btn active-opt spring-press">HD Original</button>
+                          <button type="button" id="setQualSdBtn" class="m3-btn seg-right-btn spring-press">Estándar</button>
+                        </div>
+
+                        <div class="settings-section-label">Formato de audio</div>
+                        <div class="settings-seg-row">
+                          <button type="button" id="setAudMp3Btn" class="m3-btn seg-left-btn active-opt spring-press">.MP3</button>
+                          <button type="button" id="setAudM4aBtn" class="m3-btn seg-right-btn spring-press">.M4A</button>
+                        </div>
+
+                        <div class="settings-section-label">Organización en carpetas</div>
+                        <div class="settings-seg-row">
+                          <button type="button" id="setSubNoneBtn" class="m3-btn seg-left-btn active-opt spring-press">Raíz</button>
+                          <button type="button" id="setSubTypeBtn" class="m3-btn seg-mid-btn spring-press">Tipo</button>
+                          <button type="button" id="setSubAuthorBtn" class="m3-btn seg-right-btn spring-press">@Autor</button>
+                        </div>
+
+                        <div class="settings-section-label">Automatización y tema</div>
+                        <button type="button" id="setAutoPasteBtn" class="m3-btn full-pill-setting-btn spring-press">Descarga directa al pegar: Desactivada</button>
+                        <button type="button" id="setBrowserCopyBtn" class="m3-btn full-pill-setting-btn spring-press">Descargar copia en navegador: Activada ✓</button>
+                        <button type="button" id="setCycleThemeBtn" class="m3-btn full-pill-setting-btn spring-press">Cambiar tema (Auto / Claro / Oscuro)</button>
+
+                        <div class="settings-section-label">Almacenamiento</div>
+                        <div id="storageSummaryText" class="storage-summary-line">SaveTikiTO: 0 archivos (0.0 MB) • Caché temporal: 0.0 MB</div>
+                        <button type="button" id="clearTempCacheBtn" class="m3-btn full-pill-setting-btn spring-press">Liberar caché temporal</button>
+                      </div>
+                    </div>
+
+                    <div id="mediaTrimmerOverlay" class="scrim-overlay hidden">
+                      <div class="expressive-modal-card scrollable-sheet">
+                        <div class="sheet-top-row">
+                          <div class="emblem-badge shape-cookie9">
+                            <span class="glyph" data-icon="scissors"></span>
+                          </div>
+                          <div class="sheet-head-texts">
+                            <div class="sheet-title-bold">Recortador rápido</div>
+                            <div id="trimmerFileTitle" class="sheet-sub-muted">Archivo</div>
+                          </div>
+                          <button type="button" id="closeTrimmerBtn" class="top-circle-btn spring-press" aria-label="Cerrar recortador">
+                            <span class="glyph" data-icon="close"></span>
+                          </button>
+                        </div>
+
+                        <div class="trimmer-preview-box">
+                          <video id="trimmerPreviewVideo" class="trimmer-preview-video hidden" playsinline></video>
+                          <audio id="trimmerPreviewAudio" class="hidden"></audio>
+                          <div id="trimmerRangeSummary" class="trimmer-range-pill">0:00.0 — 0:15.0 (15.0 s)</div>
+                        </div>
+
+                        <div class="trim-slider-label">Inicio del recorte</div>
+                        <input type="range" id="trimStartRange" class="expressive-range" min="0" max="1000" value="0">
+
+                        <div class="trim-slider-label">Fin del recorte</div>
+                        <input type="range" id="trimEndRange" class="expressive-range" min="0" max="1000" value="1000">
+
+                        <div class="segmented-action-row compact-top">
+                          <button type="button" id="trimPreviewBtn" class="m3-btn seg-left-btn secondary-tonal spring-press">
+                            <span id="trimPreviewBtnLabel">Escuchar tramo</span>
+                          </button>
+                          <button type="button" id="trimSaveBtn" class="m3-btn seg-right-btn primary-filled spring-press">
+                            <span id="trimSaveBtnLabel">Guardar recorte</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div id="searchLoadingOverlay" class="scrim-overlay loading-scrim hidden">
+                      <div class="google-play-loader-center">
+                        <div class="morph-container-box">
+                          <canvas id="searchMorphCanvas" width="104" height="104"></canvas>
+                        </div>
+                        <h3 id="searchOverlayTitleText" class="loader-center-title">Buscando publicación</h3>
+                        <p id="searchStepText" class="loader-center-step">Obteniendo flujo original HD sin marca de agua...</p>
+                      </div>
+                    </div>
+
+                    <div id="toastHost" class="expressive-toast-host"></div>
+                  </div>
+                </div>
+
+                <div class="util-app" id="utilApp" aria-hidden="true">
+                  <section class="util-screen calc-screen" id="calcScreen">
+                    <div class="calc-display" id="calcDisplay">0</div>
+                    <div class="calc-keys" id="calcKeys">
+                      <button type="button" class="ck fn" data-k="ac" id="calcAcBtn">AC</button>
+                      <button type="button" class="ck fn" data-k="sign">+/−</button>
+                      <button type="button" class="ck fn" data-k="pct">%</button>
+                      <button type="button" class="ck op" data-k="/">÷</button>
+                      <button type="button" class="ck" data-k="7">7</button>
+                      <button type="button" class="ck" data-k="8">8</button>
+                      <button type="button" class="ck" data-k="9">9</button>
+                      <button type="button" class="ck op" data-k="*">×</button>
+                      <button type="button" class="ck" data-k="4">4</button>
+                      <button type="button" class="ck" data-k="5">5</button>
+                      <button type="button" class="ck" data-k="6">6</button>
+                      <button type="button" class="ck op" data-k="-">−</button>
+                      <button type="button" class="ck" data-k="1">1</button>
+                      <button type="button" class="ck" data-k="2">2</button>
+                      <button type="button" class="ck" data-k="3">3</button>
+                      <button type="button" class="ck op" data-k="+">+</button>
+                      <button type="button" class="ck zero" data-k="0">0</button>
+                      <button type="button" class="ck" data-k=".">.</button>
+                      <button type="button" class="ck op" data-k="=">=</button>
+                    </div>
+                  </section>
+
+                  <section class="util-screen timer-screen" id="timerScreen">
+                    <div class="util-title">Temporizador</div>
+                    <div class="timer-ring-wrap">
+                      <svg class="timer-ring" viewBox="0 0 200 200">
+                        <circle class="timer-ring-track" cx="100" cy="100" r="88"></circle>
+                        <circle class="timer-ring-fill" id="timerRingFill" cx="100" cy="100" r="88"></circle>
+                      </svg>
+                      <div class="timer-readout" id="timerReadout">05:00</div>
+                      <div class="timer-endtime" id="timerEndTime"></div>
+                    </div>
+                    <div class="timer-presets" id="timerPresets">
+                      <button type="button" data-min="1">1 min</button>
+                      <button type="button" data-min="3">3 min</button>
+                      <button type="button" data-min="5" class="active">5 min</button>
+                      <button type="button" data-min="10">10 min</button>
+                      <button type="button" data-min="15">15 min</button>
+                      <button type="button" data-min="30">30 min</button>
+                    </div>
+                    <div class="timer-adjust">
+                      <button type="button" id="timerMinus">− 1 min</button>
+                      <button type="button" id="timerPlus">+ 1 min</button>
+                    </div>
+                    <div class="timer-actions">
+                      <button type="button" class="t-btn t-cancel" id="timerCancel">Cancelar</button>
+                      <button type="button" class="t-btn t-start" id="timerStart">Iniciar</button>
+                    </div>
+                  </section>
+
+                  <section class="util-screen settings-screen" id="settingsScreen">
+                    <div class="st-stack" id="stStack"></div>
+                    <div class="st-alert-scrim" id="stAlert">
+                      <div class="st-alert">
+                        <div class="st-alert-title" id="stAlertTitle"></div>
+                        <div class="st-alert-msg" id="stAlertMsg"></div>
+                        <div class="st-alert-btns">
+                          <button type="button" id="stAlertCancel">Cancelar</button>
+                          <button type="button" id="stAlertOk" class="destructive">Aceptar</button>
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section class="util-screen camera-screen" id="cameraScreen">
+                    <video id="camVideo" playsinline muted autoplay></video>
+                    <div class="cam-flash" id="camFlash"></div>
+                    <div class="cam-msg hidden" id="camMsg"></div>
+                    <div class="cam-qr-frame hidden" id="camQrFrame"><i></i><i></i><i></i><i></i></div>
+                    <button type="button" class="cam-qr-result hidden" id="camQrResult"></button>
+                    <div class="cam-modes">
+                      <button type="button" data-cam-mode="photo" class="active">FOTO</button>
+                      <button type="button" data-cam-mode="qr">QR</button>
+                    </div>
+                    <div class="cam-bottom">
+                      <a class="cam-thumb" id="camThumb" download="SaveTikiTo_foto.png" aria-label="Última foto"></a>
+                      <button type="button" class="cam-shutter" id="camShutter" aria-label="Tomar foto"><span></span></button>
+                      <button type="button" class="cam-flip" id="camFlip" aria-label="Cambiar cámara">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 0 0-14.3-4.3L4 8"/><polyline points="4 3 4 8 9 8"/><path d="M4 14a8 8 0 0 0 14.3 4.3L20 16"/><polyline points="20 21 20 16 15 16"/></svg>
+                      </button>
+                    </div>
+                  </section>
+                </div>
+
+                <div class="notif-banner" id="notifBanner"></div>
+
+                <div class="sys-hud" id="sysHud">
+                  <span class="hud-icon" id="hudIcon"></span>
+                  <span class="hud-text" id="hudText"></span>
+                </div>
+
+                <div class="volume-hud" id="volumeHud">
+                  <span class="vh-fill" id="volumeHudFill"></span>
+                </div>
+
+                <div class="power-off" id="powerOff" aria-hidden="true">
+                  <div class="po-slider lg-glass" id="poSlider">
+                    <span class="po-label">deslizar para apagar</span>
+                    <span class="po-knob" id="poKnob">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff3b30" stroke-width="2.8" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.2a8 8 0 1 0 11.4 0"/></svg>
+                    </span>
+                  </div>
+                  <button type="button" class="po-cancel" id="poCancel">
+                    <span class="po-cancel-circle lg-glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+                    <span>Cancelar</span>
+                  </button>
+                </div>
+
+                <div class="screen-off" id="screenOff"></div>
+                <div class="night-shift-layer" id="nightShiftLayer"></div>
+                <div class="brightness-layer" id="brightnessLayer"></div>
+
+                <div class="pull-zone pull-left" id="pullNotifZone" role="button" tabindex="0" aria-label="Abrir centro de notificaciones"></div>
+                <div class="pull-zone pull-right" id="pullControlZone" role="button" tabindex="0" aria-label="Abrir centro de control"></div>
+
+                <div class="sys-overlay ios-notif-center" id="notifCenter" aria-hidden="true">
+                  <div class="nc-clock sys-el" style="--r:0">
+                    <div class="nc-date" id="ncDate">miércoles, 20 de mayo</div>
+                    <div class="nc-time" id="ncTime">10:00</div>
+                  </div>
+
+                  <div class="nc-header sys-el" style="--r:1">
+                    <span>Centro de notificaciones</span>
+                    <button type="button" class="nc-clear-btn lg-glass" id="ncClearBtn" aria-label="Borrar">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                  </div>
+
+                  <div class="nc-list" id="ncList"></div>
+                  <div class="nc-empty sys-el hidden" id="ncEmpty" style="--r:2">Sin notificaciones anteriores</div>
+
+                  <div class="nc-quick-row sys-el" style="--r:5">
+                    <button type="button" class="nc-quick lg-glass" id="ncTorchBtn" aria-label="Linterna">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v4l-2 3v11h-4V10L8 7z"/><line x1="12" y1="13" x2="12" y2="15"/></svg>
+                    </button>
+                    <button type="button" class="nc-quick lg-glass" id="ncCameraBtn" aria-label="Cámara">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9 5.5l1.3-1.8c.3-.4.8-.7 1.3-.7h.8c.5 0 1 .3 1.3.7L15 5.5h3.5c1.7 0 3 1.3 3 3v8.5c0 1.7-1.3 3-3 3h-13c-1.7 0-3-1.3-3-3V8.5c0-1.7 1.3-3 3-3H9z"/><circle cx="12" cy="12.5" r="3.6" fill="#000" opacity=".55"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="sys-overlay ios-control-center" id="controlCenter" aria-hidden="true">
+                  <button type="button" class="cc-mini cc-plus lg-glass sys-el" data-action="edit" style="--r:0" aria-label="Añadir">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                  <button type="button" class="cc-mini cc-power lg-glass sys-el" data-action="power" style="--r:0" aria-label="Apagar">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 7.2a8 8 0 1 0 11.4 0"/></svg>
+                  </button>
+
+                  <div class="cc-status-row sys-el" style="--r:0">
+                    <svg id="ccStatusWifi" width="17" height="12" viewBox="0 0 24 18" fill="currentColor"><path d="M12 3.2c3.6 0 6.9 1.4 9.4 3.7l1.6-1.7C20 2.4 16.2.8 12 .8S4 2.4 1 5.2l1.6 1.7C5.1 4.6 8.4 3.2 12 3.2zm0 4.8c2.3 0 4.4.9 6 2.4l1.6-1.7C17.6 6.8 14.9 5.6 12 5.6S6.4 6.8 4.4 8.7L6 10.4C7.6 8.9 9.7 8 12 8zm0 4.8c1 0 2 .4 2.6 1.1L12 16.6l-2.6-2.7c.6-.7 1.6-1.1 2.6-1.1z"/></svg>
+                    <span class="cc-batt"><span id="ccBattText">100%</span><span class="cc-batt-icon" id="ccBattIcon"></span></span>
+                  </div>
+
+                  <div class="cc-grid" id="ccGrid">
+                    <div class="cc-tile cc-connect lg-glass sys-el" id="ccNetTile" style="--r:1">
+                      <button type="button" class="cc-c-btn" data-key="airplane" aria-label="Modo avión">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-5z"/></svg>
+                      </button>
+                      <button type="button" class="cc-c-btn blue" data-key="airdrop" aria-label="AirDrop">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.7" fill="currentColor"/><path d="M8.5 15.5a5 5 0 1 1 7 0"/><path d="M5.6 18.4a9 9 0 1 1 12.8 0"/></svg>
+                      </button>
+                      <button type="button" class="cc-c-btn on blue" data-key="wifi" aria-label="Wi‑Fi">
+                        <svg width="24" height="24" viewBox="0 0 24 18" fill="currentColor"><path d="M12 3.2c3.6 0 6.9 1.4 9.4 3.7l1.6-1.7C20 2.4 16.2.8 12 .8S4 2.4 1 5.2l1.6 1.7C5.1 4.6 8.4 3.2 12 3.2zm0 4.8c2.3 0 4.4.9 6 2.4l1.6-1.7C17.6 6.8 14.9 5.6 12 5.6S6.4 6.8 4.4 8.7L6 10.4C7.6 8.9 9.7 8 12 8zm0 4.8c1 0 2 .4 2.6 1.1L12 16.6l-2.6-2.7c.6-.7 1.6-1.1 2.6-1.1z"/></svg>
+                      </button>
+                      <div class="cc-c-mini-grid">
+                        <button type="button" class="cc-c-mini on green" data-key="cellular" aria-label="Datos celulares">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="15" width="4" height="7" rx="1"/><rect x="8" y="11" width="4" height="11" rx="1"/><rect x="14" y="7" width="4" height="15" rx="1"/><rect x="20" y="2" width="3" height="20" rx="1"/></svg>
+                        </button>
+                        <button type="button" class="cc-c-mini on blue" data-key="bluetooth" aria-label="Bluetooth">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg>
+                        </button>
+                        <button type="button" class="cc-c-mini blue" data-key="vpn" aria-label="VPN">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+                        </button>
+                        <button type="button" class="cc-c-mini green" data-key="hotspot" aria-label="Punto de acceso">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 15a4 4 0 0 1 0-6l1.5-1.5a4 4 0 0 1 5.6 5.6L15 14"/><path d="M15 9a4 4 0 0 1 0 6l-1.5 1.5a4 4 0 0 1-5.6-5.6L9 10"/></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="cc-tile cc-media lg-glass sys-el" id="ccMediaTile" style="--r:1">
+                      <div class="cc-media-top">
+                        <span class="cc-media-art" id="ccMediaArt"><img alt="" id="ccMediaArtImg" class="hidden"></span>
+                        <button type="button" class="cc-airplay" id="ccAirplayBtn" aria-label="AirPlay">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 17.5a8 8 0 1 1 11 0"/><path d="M9.3 14.7a4 4 0 1 1 5.4 0"/><polygon points="12,14.5 16.5,21 7.5,21" fill="currentColor" stroke="none"/></svg>
+                        </button>
+                      </div>
+                      <div class="cc-media-title" id="ccMediaTitle">Not Playing</div>
+                      <div class="cc-media-ctrls">
+                        <button type="button" id="ccMediaPrev" aria-label="Anterior"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M11.5 6v12L3 12zM21 6v12l-8.5-6z"/></svg></button>
+                        <button type="button" class="cc-play" id="ccMediaPlay" aria-label="Reproducir"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 4v16L20 12z"/></svg></button>
+                        <button type="button" id="ccMediaNext" aria-label="Siguiente"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 6v12L21 12zM3 6v12l8.5-6z"/></svg></button>
+                      </div>
+                    </div>
+
+                    <button type="button" class="cc-round lg-glass sys-el tint-green-ring" data-key="rotation" data-on-color="#ff3b30" style="--r:2" aria-label="Bloqueo de rotación">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8.6" y="10.8" width="6.8" height="5.6" rx="1.3" fill="currentColor"/><path d="M10.1 10.8V9.4a1.9 1.9 0 0 1 3.8 0v1.4"/><path d="M19.8 13a7.9 7.9 0 1 1-2.6-6.9"/><polyline points="18.2 2.8 18.2 6.6 14.4 6.6"/></svg>
+                    </button>
+
+                    <button type="button" class="cc-round lg-glass sys-el" data-key="silent" data-on-color="#ff3b30" style="--r:2" aria-label="Silencio">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8a6.2 6.2 0 0 0-6.2 6.2v4.4L4 16.5c-.4.7.1 1.5.9 1.5h14.2c.8 0 1.3-.8.9-1.5l-1.8-3.1V9A6.2 6.2 0 0 0 12 2.8zM9.4 19.4a2.6 2.6 0 0 0 5.2 0z"/></svg>
+                    </button>
+
+                    <div class="cc-slider lg-glass sys-el" data-slider="brightness" style="--r:2;--v:85%" aria-label="Brillo">
+                      <span class="cc-slider-fill"></span>
+                      <span class="cc-slider-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffc400" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.3" fill="#ffcc00" stroke="none"/><path d="M12 2.4v2.2M12 19.4v2.2M2.4 12h2.2M19.4 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+                      </span>
+                    </div>
+
+                    <div class="cc-slider lg-glass sys-el" data-slider="volume" style="--r:2;--v:50%" aria-label="Volumen">
+                      <span class="cc-slider-fill"></span>
+                      <span class="cc-slider-icon" id="ccVolumeIcon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 9.3h3.6L11.8 5v14l-4.7-4.3H3.5z" fill="#0a84ff" stroke="none"/><path d="M15.2 8.8a4.5 4.5 0 0 1 0 6.4M18 6.2a8.2 8.2 0 0 1 0 11.6"/></svg>
+                      </span>
+                    </div>
+
+                    <button type="button" class="cc-focus lg-glass sys-el" id="ccFocusBtn" data-action="focus" style="--r:3" aria-label="Focus">
+                      <span class="cc-focus-icons">
+                        <span class="f1"><svg width="14" height="14" viewBox="0 0 24 24" fill="#5e5ce6"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span>
+                        <span class="f2"><svg width="11" height="11" viewBox="0 0 24 24" fill="#5e5ce6"><path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg></span>
+                        <span class="f3"><svg width="9" height="9" viewBox="0 0 24 24" fill="#0a84ff"><circle cx="12" cy="8" r="5"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6z"/></svg></span>
+                      </span>
+                      <span class="cc-focus-label" id="ccFocusLabel">Focus</span>
+                      <svg width="9" height="13" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l3-3 3 3M3 10l3 3 3-3"/></svg>
+                    </button>
+
+                    <button type="button" class="cc-round lg-glass sys-el tint-pink" data-key="flashlight" style="--r:4" aria-label="Linterna">
+                      <svg width="22" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 2.5h9v3.2l-2.2 3.4V21a1 1 0 0 1-1 1h-2.6a1 1 0 0 1-1-1V9.1L7.5 5.7z"/><rect x="11.2" y="12" width="1.6" height="3.4" rx=".8" fill="#000" opacity=".45"/></svg>
+                    </button>
+
+                    <button type="button" class="cc-round lg-glass sys-el tint-dark" id="ccTimerBtn" data-action="timer" style="--r:4" aria-label="Temporizador"><span class="cc-timer-badge" id="ccTimerBadge"></span>
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3.5a8.5 8.5 0 1 1-6 2.5"/><path d="M12 12L7.5 7.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+                    </button>
+
+                    <button type="button" class="cc-round lg-glass sys-el tint-red" data-action="calculator" style="--r:4" aria-label="Calculadora">
+                      <svg width="22" height="26" viewBox="0 0 20 24" fill="currentColor"><rect x="2" y="1" width="16" height="22" rx="3.4" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="4" width="10" height="4.2" rx="1"/><circle cx="6.3" cy="12" r="1.3"/><circle cx="10" cy="12" r="1.3"/><circle cx="13.7" cy="12" r="1.3"/><circle cx="6.3" cy="16.4" r="1.3"/><circle cx="10" cy="16.4" r="1.3"/><circle cx="13.7" cy="16.4" r="1.3"/></svg>
+                    </button>
+
+                    <button type="button" class="cc-round lg-glass sys-el tint-blue-solid" data-action="camera" style="--r:4" aria-label="Cámara">
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M9 5.5l1.3-1.8c.3-.4.8-.7 1.3-.7h.8c.5 0 1 .3 1.3.7L15 5.5h3.5c1.7 0 3 1.3 3 3v8.5c0 1.7-1.3 3-3 3h-13c-1.7 0-3-1.3-3-3V8.5c0-1.7 1.3-3 3-3H9z"/><circle cx="12" cy="12.6" r="3.8" fill="#1d7cf2"/><circle cx="12" cy="12.6" r="2.4"/></svg>
+                    </button>
+
+                    <button type="button" class="cc-round lg-glass sys-el tint-green-ring" data-action="mirror" data-key="mirroring" style="--r:5" aria-label="Duplicar pantalla">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><rect x="2.5" y="4" width="13.5" height="10.5" rx="2.2"/><rect x="7.5" y="9" width="14" height="10.5" rx="2.2" fill="rgba(0,0,0,0.35)"/></svg>
+                    </button>
+
+                    <button type="button" class="cc-round lg-glass sys-el tint-pink" data-action="qr" style="--r:5" aria-label="Escanear código">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><rect x="7.5" y="7.5" width="3.4" height="3.4" rx=".6" fill="currentColor" stroke="none"/><rect x="13.1" y="7.5" width="3.4" height="3.4" rx=".6" fill="currentColor" stroke="none"/><rect x="7.5" y="13.1" width="3.4" height="3.4" rx=".6" fill="currentColor" stroke="none"/><rect x="13.6" y="13.6" width="2.4" height="2.4" rx=".4" fill="currentColor" stroke="none"/></svg>
+                    </button>
+                  </div>
+
+                  <div class="cc-pages sys-el" style="--r:2">
+                    <span class="cc-page active" data-page="home"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5l-1.2-1.1C6.2 15.2 3.2 12.5 3.2 9.1 3.2 6.4 5.3 4.3 8 4.3c1.5 0 3 .7 4 1.9 1-1.2 2.5-1.9 4-1.9 2.7 0 4.8 2.1 4.8 4.8 0 3.4-3 6.1-7.6 10.3z"/></svg></span>
+                    <span class="cc-page" data-page="media"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.5 4.2l-9.5 1.8v10.2a3.1 3.1 0 1 0 1.8 2.8V9.4l6.2-1.2v6.6a3.1 3.1 0 1 0 1.8 2.8V4.2z"/></svg></span>
+                    <span class="cc-page" data-page="net"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="10" r="1.8" fill="currentColor"/><path d="M8.5 13.5a5 5 0 0 1 0-7M15.5 6.5a5 5 0 0 1 0 7M5.5 16.5a9 9 0 0 1 0-13M18.5 3.5a9 9 0 0 1 0 13M12 12v9"/></svg></span>
+                  </div>
+
+                  <div class="cc-focus-menu" id="ccFocusMenu">
+                    <button type="button" class="cc-focus-opt lg-glass" data-focus="dnd" style="--fc:#5e5ce6">
+                      <span class="fo-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span>
+                      <span class="fo-label">No molestar</span>
+                      <span class="fo-check"></span>
+                    </button>
+                    <button type="button" class="cc-focus-opt lg-glass" data-focus="personal" style="--fc:#bf5af2">
+                      <span class="fo-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21c1-4.5 4.4-7 8.5-7s7.5 2.5 8.5 7z"/></svg></span>
+                      <span class="fo-label">Personal</span>
+                      <span class="fo-check"></span>
+                    </button>
+                    <button type="button" class="cc-focus-opt lg-glass" data-focus="sleep" style="--fc:#30d158">
+                      <span class="fo-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M2 19V6h2.2v8H11V9h7.5A3.5 3.5 0 0 1 22 12.5V19h-2.2v-2.5H4.2V19z"/><circle cx="7.5" cy="11" r="2.2"/></svg></span>
+                      <span class="fo-label">Dormir</span>
+                      <span class="fo-check"></span>
+                    </button>
+                    <button type="button" class="cc-focus-opt lg-glass" data-focus="work" style="--fc:#64d2ff">
+                      <span class="fo-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9 3.5h6a1.5 1.5 0 0 1 1.5 1.5v1.5H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3.5V5A1.5 1.5 0 0 1 9 3.5zm.3 3h5.4V5.4H9.3z"/></svg></span>
+                      <span class="fo-label">Trabajo</span>
+                      <span class="fo-check"></span>
+                    </button>
+                  </div>
+
+                  <div class="cc-media-big lg-glass hidden-module" id="ccMediaBig">
+                    <div class="mb-content">
+                      <div class="mb-art"><img alt="" id="mbArtImg" class="hidden"></div>
+                      <div class="mb-title-row">
+                        <span class="mb-title-group"><span class="mb-title" id="mbTitle">Not Playing</span><span class="mb-artist" id="mbArtist"></span></span>
+                        <button type="button" class="mb-airplay" id="mbAirplayBtn" aria-label="AirPlay">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 17.5a8 8 0 1 1 11 0"/><path d="M9.3 14.7a4 4 0 1 1 5.4 0"/><polygon points="12,14.5 16.5,21 7.5,21" fill="currentColor" stroke="none"/></svg>
+                        </button>
+                      </div>
+                      <div class="mb-progress" id="mbProgress"><span id="mbProgressFill"></span></div>
+                      <div class="mb-times"><span id="mbElapsed">--:--</span><span id="mbDuration">--:--</span></div>
+                      <div class="mb-ctrls">
+                        <button type="button" id="mbPrev" aria-label="Anterior"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M11.5 6v12L3 12zM21 6v12l-8.5-6z"/></svg></button>
+                        <button type="button" class="mb-play" id="mbPlay" aria-label="Reproducir"><svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 4v16L20 12z"/></svg></button>
+                        <button type="button" id="mbNext" aria-label="Siguiente"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5 6v12L21 12zM3 6v12l8.5-6z"/></svg></button>
+                      </div>
+                      <div class="mb-volume">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/></svg>
+                        <span class="mb-vol-bar" id="mbVolBar"><i id="mbVolFill"></i></span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 9h3.5L11 5v14l-4.5-4H3z" fill="currentColor" stroke="none"/><path d="M15 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+                      </div>
+                      <div class="mb-route">
+                        <svg width="10" height="13" viewBox="0 0 14 20" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="1.5" width="11" height="17" rx="2.6"/></svg>
+                        <span>iPhone Speaker</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="cc-net-big" id="ccNetBig">
+                    <button type="button" class="cc-net-item lg-glass net-pill net-wide" data-key="airplane">
+                      <span class="net-icon orange"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0v5l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-5z"/></svg></span>
+                      <span class="net-texts"><b>Airplane Mode</b><small>Off</small></span>
+                    </button>
+                    <button type="button" class="cc-net-item lg-glass net-square" data-key="wifi">
+                      <span class="net-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/><path d="M3 3l18 18"/></svg></span>
+                      <span class="net-texts"><b>Wi‑Fi</b><small>Not Connected ⌃⌄</small></span>
+                    </button>
+                    <button type="button" class="cc-net-item lg-glass net-square" data-key="airdrop">
+                      <span class="net-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.7" fill="currentColor"/><path d="M8.5 15.5a5 5 0 1 1 7 0"/><path d="M5.6 18.4a9 9 0 1 1 12.8 0"/></svg></span>
+                      <span class="net-texts"><b>AirDrop</b><small>Contacts Only ⌃⌄</small></span>
+                    </button>
+                    <button type="button" class="cc-net-item lg-glass net-square" data-key="cellular">
+                      <span class="net-icon green"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="15" width="4" height="7" rx="1"/><rect x="8" y="11" width="4" height="11" rx="1"/><rect x="14" y="7" width="4" height="15" rx="1"/><rect x="20" y="2" width="3" height="20" rx="1"/></svg></span>
+                      <span class="net-texts"><b>Cellular Data</b><small>On</small></span>
+                    </button>
+                    <button type="button" class="cc-net-item lg-glass net-square" data-key="bluetooth">
+                      <span class="net-icon blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 4V3l5 4L7 17"/></svg></span>
+                      <span class="net-texts"><b>Bluetooth</b><small>On ⌃⌄</small></span>
+                    </button>
+                    <button type="button" class="cc-net-item lg-glass net-pill net-wide" data-key="hotspot">
+                      <span class="net-icon green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 15a4 4 0 0 1 0-6l1.5-1.5a4 4 0 0 1 5.6 5.6L15 14"/><path d="M15 9a4 4 0 0 1 0 6l-1.5 1.5a4 4 0 0 1-5.6-5.6L9 10"/></svg></span>
+                      <span class="net-texts"><b>Personal Hotspot</b><small>2 Connections</small></span>
+                    </button>
+                    <button type="button" class="cc-net-item lg-glass net-pill net-wide" data-key="vpn">
+                      <span class="net-icon blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>
+                      <span class="net-texts"><b>VPN</b><small>Off</small></span>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="button" class="home-indicator-zone" id="homeIndicatorBtn" aria-label="Salir a la pantalla de inicio">
+                  <span class="home-indicator"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="caracteristicas" class="features">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Potencia Expressive</span>
+          <h2>Todo lo que necesitas en una sola app</h2>
+          <p>Diseñada para descargar contenido rápido, limpio y con la nitidez original.</p>
+        </div>
+        <div class="features-grid">
+          <article class="m3-card reveal">
+            <div class="m3-shape-icon shape-squircle tone-tertiary">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+              </svg>
+            </div>
+            <h3>Sin Marca de Agua</h3>
+            <p>Elimina por completo el logotipo flotante y el nombre de usuario en tus descargas de TikTok.</p>
+          </article>
+
+          <article class="m3-card reveal">
+            <div class="m3-shape-icon shape-pill tone-secondary">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+            </div>
+            <h3>Máxima Resolución</h3>
+            <p>Elige entre 720p, 1080p Full HD o 4K en videos y Shorts de YouTube sin pérdida visual.</p>
+          </article>
+
+          <article class="m3-card reveal">
+            <div class="m3-shape-icon shape-organic tone-primary">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <h3>Descarga Instantánea</h3>
+            <p>Copia el enlace desde TikTok o YouTube, pégalo en SaveTikiTo y guárdalo en tu galería.</p>
+          </article>
+
+          <article class="m3-card reveal">
+            <div class="m3-shape-icon shape-leaf tone-warm">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+            </div>
+            <h3>Extracción de Audio</h3>
+            <p>Convierte cualquier video o canción en un archivo MP3 limpio para escuchar sin conexión.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="instalar" class="install-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Instalación Rápida</span>
+          <h2>Cómo instalar SaveTikiTo.apk</h2>
+          <p>Completa estos 3 pasos sencillos para empezar a usar la app en tu Android.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="m3-step-card reveal">
+            <div class="m3-step-badge tone-primary">01</div>
+            <h3>Descarga el archivo APK</h3>
+            <p>Toca el botón <strong>Descargar SaveTikiTo.apk</strong> y espera a que el archivo termine de bajar.</p>
+          </div>
+          <div class="m3-step-card reveal">
+            <div class="m3-step-badge tone-secondary">02</div>
+            <h3>Permite fuentes desconocidas</h3>
+            <p>Abre el archivo descargado. Si Android lo pide, activa <strong>Permitir desde esta fuente</strong>.</p>
+          </div>
+          <div class="m3-step-card reveal">
+            <div class="m3-step-badge tone-tertiary">03</div>
+            <h3>Instala y disfruta</h3>
+            <p>Toca <strong>Instalar</strong>, abre SaveTikiTo y guarda tus videos en calidad original sin límites.</p>
+          </div>
+        </div>
+
+        <div class="m3-cta-banner reveal">
+          <div class="cta-banner-text">
+            <h3>¿Quieres usar la versión web completa con descargas reales?</h3>
+            <p>Abre SaveTikiTo online desde cualquier navegador o instala el APK oficial en Android.</p>
+          </div>
+          <div class="cta-banner-buttons">
+            <a href="https://save-tiki-to.netlify.app" target="_blank" rel="noopener noreferrer" class="landing-btn landing-btn-surface">
+              Abrir Prueba Web
+            </a>
+            <a href="SaveTikiTo.apk" download="SaveTikiTo.apk" class="landing-btn landing-btn-filled-alt" id="bottomDownloadBtn">
+              Instalar APK Ahora
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-pill">
+        <div class="footer-brand">
+          <strong>SaveTikiTo</strong>
+          <span>Descargador rápido de TikTok y YouTube</span>
+        </div>
+        <div class="footer-links">
+          <a href="SaveTikiTo.apk" download="SaveTikiTo.apk">Descargar APK</a>
+          <a href="https://save-tiki-to.netlify.app" target="_blank" rel="noopener noreferrer">Versión Web</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="m3-snackbar" id="downloadToast" role="status" aria-live="polite">
+    <div class="snackbar-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+    </div>
+    <div class="snackbar-body">
+      <strong>Descargando SaveTikiTo.apk...</strong>
+      <span>Abre el archivo en Descargas para completar la instalación.</span>
+    </div>
+    <button type="button" class="snackbar-close" id="closeToastBtn" aria-label="Cerrar notificación">×</button>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="apps.js"></script>
+</body>
+</html>
