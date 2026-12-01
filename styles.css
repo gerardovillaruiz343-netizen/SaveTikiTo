@@ -8661,7 +8661,8 @@ h3,
 }
 
 .icon-appstore.has-img {
-  background: url(https://i.ibb.co/zhMxqQpS/IMG-bffc881e-ffef-4cae-87be-f0f3bdbdee67.webp) center / cover no-repeat !important;
+  box-shadow: none !important;
+  background: url(img/appstore.png) center / cover no-repeat !important;
 }
 
 .icon-appstore.has-img svg {
