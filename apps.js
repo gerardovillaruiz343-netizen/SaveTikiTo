@@ -673,6 +673,7 @@
   const CATALOG = [
     { id: "savetikito", name: "SaveTikiTo", cat: "Utilidades", core: true, size: "18,6 MB", desc: "Descarga videos, fotos y audio de TikTok sin marca de agua, con biblioteca, recortador y reproductor integrados." },
     { id: "videos", name: "Videos", cat: "Entretenimiento", size: "9,8 MB", desc: "Mira videos de YouTube con historial, “Me gusta” y lista para ver más tarde. Pega cualquier enlace para reproducirlo." },
+    { id: "ondas", name: "Ondas", cat: "Música", size: "7,4 MB", desc: "Tu propio reproductor: agrega tus archivos de audio, crea playlists, marca favoritas y escucha con cola y modo aleatorio." },
     { id: "phone", name: "Teléfono", cat: "Utilidades", core: true, size: "3,2 MB", desc: "Teclado con tonos reales, contactos, favoritos y llamadas recientes." },
     { id: "messages", name: "Mensajes", cat: "Redes sociales", core: true, size: "5,1 MB", desc: "Chatea con tus contactos y con el asistente de SaveTikiTo." },
     { id: "safari", name: "Safari", cat: "Utilidades", core: true, size: "12,4 MB", desc: "Navega por la web en modo lector, busca en Wikipedia y guarda favoritos." },
@@ -6216,6 +6217,913 @@
       if (API.appstore) API.appstore.tb.select(API.appstore.tb.current || "today");
     }
   });
+  const ond = {
+    songs: store.get("ondas_songs", []),
+    lists: store.get("ondas_lists", []),
+    order: [],
+    base: [],
+    qi: -1,
+    shuffle: false,
+    repeat: "off",
+    loading: false,
+    audio: null
+  };
+  const ondCovers = {};
+  const ondArt = {};
+  const ondUrls = {};
+
+  const ondSave = () => {
+    store.set("ondas_songs", ond.songs);
+    store.set("ondas_lists", ond.lists);
+  };
+  const ondSong = (id) => ond.songs.find((s) => s.id === id);
+  const ondCur = () => (ond.qi >= 0 ? ondSong(ond.order[ond.qi]) : null);
+
+  function ondGenArt(s) {
+    if (ondArt[s.id]) return ondArt[s.id];
+    const c = document.createElement("canvas");
+    c.width = c.height = 200;
+    const x = c.getContext("2d");
+    const r = mulberry(hashStr(s.id + s.title));
+    const h1 = Math.floor(r() * 360);
+    const h2 = (h1 + 40 + Math.floor(r() * 90)) % 360;
+    const g = x.createLinearGradient(0, 0, 200, 200);
+    g.addColorStop(0, `hsl(${h1},70%,52%)`);
+    g.addColorStop(1, `hsl(${h2},72%,30%)`);
+    x.fillStyle = g;
+    x.fillRect(0, 0, 200, 200);
+    x.globalCompositeOperation = "screen";
+    for (let i = 0; i < 3; i++) {
+      const cx = r() * 200;
+      const cy = r() * 200;
+      const rg = x.createRadialGradient(cx, cy, 0, cx, cy, 90);
+      rg.addColorStop(0, "rgba(255,255,255,0.28)");
+      rg.addColorStop(1, "rgba(255,255,255,0)");
+      x.fillStyle = rg;
+      x.fillRect(0, 0, 200, 200);
+    }
+    x.globalCompositeOperation = "source-over";
+    x.fillStyle = "rgba(255,255,255,0.88)";
+    x.font = "700 92px -apple-system, system-ui, sans-serif";
+    x.textAlign = "center";
+    x.textBaseline = "middle";
+    x.fillText((s.title || "♪").trim().charAt(0).toUpperCase() || "♪", 100, 108);
+    ondArt[s.id] = c.toDataURL("image/jpeg", 0.82);
+    return ondArt[s.id];
+  }
+
+  const ondArtOf = (s) => ondCovers[s.id] || ondGenArt(s);
+
+  function ondDecode(b) {
+    if (!b.length) return "";
+    const enc = b[0];
+    let body = b.subarray(1);
+    let label = "iso-8859-1";
+    if (enc === 1) {
+      if (body[0] === 0xfe && body[1] === 0xff) label = "utf-16be";
+      else label = "utf-16le";
+      if (body[0] === 0xff || body[0] === 0xfe) body = body.subarray(2);
+    } else if (enc === 2) label = "utf-16be";
+    else if (enc === 3) label = "utf-8";
+    try {
+      return new TextDecoder(label).decode(body).replace(/\0+$/g, "").trim();
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function ondApic(b) {
+    const enc = b[0];
+    let i = 1;
+    while (i < b.length && b[i] !== 0) i++;
+    const mime = String.fromCharCode.apply(null, Array.from(b.subarray(1, i))).toLowerCase();
+    i += 2;
+    if (enc === 1 || enc === 2) {
+      while (i + 1 < b.length && !(b[i] === 0 && b[i + 1] === 0)) i += 2;
+      i += 2;
+    } else {
+      while (i < b.length && b[i] !== 0) i++;
+      i += 1;
+    }
+    if (i >= b.length) return null;
+    const type = mime.includes("png") ? "image/png" : "image/jpeg";
+    return new Blob([b.slice(i)], { type });
+  }
+
+  async function ondTags(file) {
+    const out = {};
+    try {
+      const buf = await file.slice(0, 3 * 1024 * 1024).arrayBuffer();
+      const u = new Uint8Array(buf);
+      const dv = new DataView(buf);
+      if (u[0] === 0x49 && u[1] === 0x44 && u[2] === 0x33) {
+        const ver = u[3];
+        const size = ((u[6] & 0x7f) << 21) | ((u[7] & 0x7f) << 14) | ((u[8] & 0x7f) << 7) | (u[9] & 0x7f);
+        const end = Math.min(buf.byteLength, 10 + size);
+        let p = 10;
+        while (p + 10 < end) {
+          const id = String.fromCharCode(u[p], u[p + 1], u[p + 2], u[p + 3]);
+          if (!/^[A-Z0-9]{4}$/.test(id)) break;
+          const fs = ver === 4 ? ((u[p + 4] & 0x7f) << 21) | ((u[p + 5] & 0x7f) << 14) | ((u[p + 6] & 0x7f) << 7) | (u[p + 7] & 0x7f) : dv.getUint32(p + 4);
+          const body = p + 10;
+          if (fs <= 0 || body + fs > end) break;
+          const data = u.subarray(body, body + fs);
+          if (id === "TIT2" || id === "TPE1" || id === "TALB") out[id] = ondDecode(data);
+          else if (id === "APIC" && !out.cover) out.cover = ondApic(data);
+          p = body + fs;
+        }
+      }
+    } catch (_) {}
+    return out;
+  }
+
+  function ondDuration(blob) {
+    return new Promise((res) => {
+      const url = URL.createObjectURL(blob);
+      const a = new Audio();
+      const done = (d) => {
+        URL.revokeObjectURL(url);
+        res(Number.isFinite(d) ? d : 0);
+      };
+      a.preload = "metadata";
+      a.addEventListener("loadedmetadata", () => done(a.duration));
+      a.addEventListener("error", () => done(0));
+      setTimeout(() => done(0), 5000);
+      a.src = url;
+    });
+  }
+
+  async function ondUrl(s) {
+    if (ondUrls[s.id]) return ondUrls[s.id];
+    const blob = await B.idb.get("songs", "f:" + s.id);
+    if (!blob) return "";
+    ondUrls[s.id] = URL.createObjectURL(blob);
+    return ondUrls[s.id];
+  }
+
+  async function ondLoadCovers() {
+    for (const s of ond.songs) {
+      if (!s.cover || ondCovers[s.id]) continue;
+      try {
+        const blob = await B.idb.get("songs", "cv:" + s.id);
+        if (blob) ondCovers[s.id] = URL.createObjectURL(blob);
+      } catch (_) {}
+    }
+  }
+
+  function ondShuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  createApp("ondas", {
+    dark: true,
+    build(sec) {
+      const audio = h("audio", { preload: "auto", class: "hidden" });
+      ond.audio = audio;
+      sec.appendChild(audio);
+      const host = h("div", { class: "ap-navhost" });
+      sec.appendChild(host);
+      const nav = navStack(host);
+      const views = { home: view(), search: view(), lib: view() };
+      const scrolls = { home: scrollArea("on-scroll"), search: scrollArea("on-scroll"), lib: scrollArea("on-scroll") };
+      Object.keys(views).forEach((k) => views[k].appendChild(scrolls[k]));
+      let tab = "home";
+      let query = "";
+      let libTab = "songs";
+
+      function greeting() {
+        const hr = new Date().getHours();
+        return hr < 6 ? "Buenas noches" : hr < 12 ? "Buenos días" : hr < 20 ? "Buenas tardes" : "Buenas noches";
+      }
+
+      function curId() {
+        const c = ondCur();
+        return c ? c.id : "";
+      }
+
+      function thumb(s, cls) {
+        const playing = curId() === s.id;
+        return h("span", { class: "mu-thumb" + (cls ? " " + cls : "") }, h("img", { src: ondArtOf(s), alt: "" }), playing ? h("span", { class: "mu-eq" + (audio.paused ? " paused" : "") }, h("i"), h("i"), h("i")) : null);
+      }
+
+      function songRow(s, ids) {
+        return row({
+          lead: thumb(s),
+          title: s.title,
+          sub: s.artist + (s.album ? " · " + s.album : ""),
+          cls: curId() === s.id ? "mu-current" : "",
+          trail: h("span", { class: "on-trail" }, s.fav ? h("span", { class: "on-heart", html: svg("heartFill", 15) }) : null, h("button", { type: "button", class: "on-more", "aria-label": "Más opciones", html: svg("more", 20), onclick: (e) => {
+            e.stopPropagation();
+            songMenu(s);
+          } })),
+          onClick: () => (curId() === s.id ? toggle() : playList(ids, s.id))
+        });
+      }
+
+      function songGroup(list, ids) {
+        return group(list.map((s) => songRow(s, ids || list.map((x) => x.id))));
+      }
+
+      function listCover(l) {
+        const first = l.ids.map(ondSong).find(Boolean);
+        return first ? ondArtOf(first) : ondGenArt({ id: l.id, title: l.name });
+      }
+
+      function addBtn() {
+        return gbtn("plus", openPicker, { label: "Agregar canciones" });
+      }
+
+      function headRow(title) {
+        return h("div", { class: "on-head" }, largeTitle(title), h("div", { class: "on-head-btn" }, addBtn()));
+      }
+
+      function emptyLib() {
+        return h(
+          "div",
+          { class: "on-empty" },
+          h("span", { class: "on-empty-ic", html: svg("music", 56) }),
+          h("div", { class: "on-empty-title", text: "Tu música, tus archivos" }),
+          h("div", { class: "on-empty-text", text: "Agrega canciones desde tu dispositivo (MP3, M4A, WAV, OGG…) y escúchalas aquí con tu propia biblioteca." }),
+          h("button", { type: "button", class: "on-cta", text: "Agregar canciones", onclick: openPicker })
+        );
+      }
+
+      function renderHome() {
+        const sc = scrolls.home;
+        sc.innerHTML = "";
+        sc.appendChild(headRow("Ondas"));
+        if (!ond.songs.length) {
+          sc.appendChild(emptyLib());
+          return;
+        }
+        sc.appendChild(h("div", { class: "on-greet", text: greeting() }));
+        const quick = ond.songs.filter((s) => s.fav).concat(ond.songs.filter((s) => !s.fav).slice().sort((a, b) => b.added - a.added)).slice(0, 6);
+        const ids = quick.map((s) => s.id);
+        sc.appendChild(
+          h(
+            "div",
+            { class: "on-tiles" },
+            quick.map((s) =>
+              h("button", { type: "button", class: "on-tile" + (curId() === s.id ? " on" : ""), onclick: () => (curId() === s.id ? toggle() : playList(ids, s.id)) }, h("img", { src: ondArtOf(s), alt: "" }), h("span", { text: s.title }))
+            )
+          )
+        );
+        const recent = ond.songs.slice().sort((a, b) => b.added - a.added);
+        sc.appendChild(h("div", { class: "ap-section-header big", text: "Agregadas recientemente" }));
+        sc.appendChild(
+          h(
+            "div",
+            { class: "mu-cards" },
+            recent.slice(0, 10).map((s) =>
+              h("button", { type: "button", class: "mu-card", onclick: () => playList(recent.map((x) => x.id), s.id) }, h("img", { src: ondArtOf(s), alt: "" }), h("span", { class: "mu-card-title", text: s.title }), h("span", { class: "mu-card-sub", text: s.artist }))
+            )
+          )
+        );
+        if (ond.lists.length) {
+          sc.appendChild(h("div", { class: "ap-section-header big", text: "Tus playlists" }));
+          sc.appendChild(
+            h(
+              "div",
+              { class: "mu-cards" },
+              ond.lists.map((l) => h("button", { type: "button", class: "mu-card", onclick: () => openList(l.id) }, h("img", { src: listCover(l), alt: "" }), h("span", { class: "mu-card-title", text: l.name }), h("span", { class: "mu-card-sub", text: l.ids.length + (l.ids.length === 1 ? " canción" : " canciones") })))
+            )
+          );
+        }
+        sc.appendChild(h("div", { class: "ap-section-header big", text: "Todas las canciones" }));
+        sc.appendChild(songGroup(ond.songs.slice().sort((a, b) => a.title.localeCompare(b.title))));
+      }
+
+      const searchBox = searchField("Canciones, artistas o álbumes", (q) => {
+        query = q;
+        renderSearchResults();
+      });
+      const searchOut = h("div");
+
+      function renderSearch() {
+        const sc = scrolls.search;
+        sc.innerHTML = "";
+        sc.append(largeTitle("Buscar"), h("div", { class: "on-search" }, searchBox), searchOut);
+        renderSearchResults();
+      }
+
+      function renderSearchResults() {
+        searchOut.innerHTML = "";
+        const q = query.toLowerCase();
+        if (!ond.songs.length) {
+          searchOut.appendChild(emptyState("music", "Todavía no hay música", "Agrega canciones para poder buscarlas."));
+          return;
+        }
+        if (!q) {
+          searchOut.appendChild(emptyState("search", "Busca en tu música", "Escribe el nombre de una canción, artista o álbum."));
+          return;
+        }
+        const found = ond.songs.filter((s) => (s.title + " " + s.artist + " " + (s.album || "")).toLowerCase().includes(q));
+        if (!found.length) {
+          searchOut.appendChild(emptyState("search", "Sin resultados", "No encontramos “" + query + "”."));
+          return;
+        }
+        searchOut.appendChild(songGroup(found));
+      }
+
+      function renderLib() {
+        const sc = scrolls.lib;
+        sc.innerHTML = "";
+        sc.appendChild(headRow("Tu biblioteca"));
+        sc.appendChild(
+          h(
+            "div",
+            { class: "on-seg" },
+            segmented(
+              [
+                { id: "songs", label: "Canciones" },
+                { id: "fav", label: "Favoritas" },
+                { id: "lists", label: "Playlists" },
+                { id: "artists", label: "Artistas" }
+              ],
+              libTab,
+              (id) => {
+                libTab = id;
+                renderLibBody();
+              }
+            )
+          )
+        );
+        sc.appendChild(h("div", { class: "on-lib-body" }));
+        renderLibBody();
+      }
+
+      function renderLibBody() {
+        const body = scrolls.lib.querySelector(".on-lib-body");
+        if (!body) return;
+        body.innerHTML = "";
+        if (libTab === "lists") {
+          body.appendChild(group([row({ lead: sqIcon("plus", "#2ee6a6", 44), title: "Nueva playlist", onClick: newList })]));
+          if (ond.lists.length) {
+            body.appendChild(
+              group(
+                ond.lists.map((l) =>
+                  row({ lead: h("span", { class: "mu-thumb sq" }, h("img", { src: listCover(l), alt: "" })), title: l.name, sub: l.ids.length + (l.ids.length === 1 ? " canción" : " canciones"), chev: true, onClick: () => openList(l.id) })
+                )
+              )
+            );
+          } else body.appendChild(emptyState("list", "Sin playlists", "Crea una para organizar tus canciones."));
+          return;
+        }
+        if (!ond.songs.length) {
+          body.appendChild(emptyLib());
+          return;
+        }
+        if (libTab === "artists") {
+          const map = {};
+          ond.songs.forEach((s) => {
+            (map[s.artist] = map[s.artist] || []).push(s);
+          });
+          body.appendChild(
+            group(
+              Object.keys(map)
+                .sort((a, b) => a.localeCompare(b))
+                .map((a) =>
+                  row({ lead: avatar(a, 44), title: a, sub: map[a].length + (map[a].length === 1 ? " canción" : " canciones"), chev: true, onClick: () => openDetail({ title: a, sub: "Artista", ids: map[a].map((x) => x.id), cover: ondArtOf(map[a][0]) }) })
+                )
+            )
+          );
+          return;
+        }
+        const list = libTab === "fav" ? ond.songs.filter((s) => s.fav) : ond.songs;
+        if (!list.length) {
+          body.appendChild(emptyState("heart", "Sin favoritas", "Toca los tres puntos de una canción para marcarla."));
+          return;
+        }
+        body.appendChild(songGroup(list.slice().sort((a, b) => a.title.localeCompare(b.title))));
+      }
+
+      function refreshPages() {
+        renderHome();
+        renderLib();
+        renderSearchResults();
+        const top = nav.top();
+        if (top && top._refresh && nav.depth() > 1) top._refresh();
+      }
+
+      function openDetail(o) {
+        const v = view();
+        const sc = scrollArea("on-scroll on-detail");
+        v.appendChild(sc);
+        function paint() {
+          sc.innerHTML = "";
+          const ids = o.ids().filter((id) => ondSong(id));
+          const songs = ids.map(ondSong);
+          sc.appendChild(topbar(gbtn("back", () => nav.pop(), { label: "Atrás" }), "", o.more ? gbtn("more", o.more, { label: "Más" }) : null));
+          sc.appendChild(
+            h(
+              "div",
+              { class: "on-dhead" },
+              h("img", { class: "on-dcover", src: songs[0] ? ondArtOf(songs[0]) : o.cover, alt: "" }),
+              h("div", { class: "on-dtitle", text: o.title }),
+              h("div", { class: "on-dsub", text: o.sub + " · " + songs.length + (songs.length === 1 ? " canción" : " canciones") }),
+              h(
+                "div",
+                { class: "on-dbtns" },
+                h("button", { type: "button", class: "on-cta", html: svg("play", 18) + "<span>Reproducir</span>", onclick: () => songs.length && playList(ids, ids[0], false) }),
+                h("button", { type: "button", class: "on-cta alt", html: svg("shuffle", 18) + "<span>Aleatorio</span>", onclick: () => songs.length && playList(ids, ids[0], true) })
+              )
+            )
+          );
+          if (songs.length) sc.appendChild(group(songs.map((s) => songRow(s, ids))));
+          else sc.appendChild(emptyState("music", "Sin canciones", "Agrega canciones desde sus opciones."));
+        }
+        v._refresh = paint;
+        paint();
+        nav.push(v);
+        return v;
+      }
+
+      function openList(id) {
+        const l = ond.lists.find((x) => x.id === id);
+        if (!l) return;
+        openDetail({
+          title: l.name,
+          sub: "Playlist",
+          cover: listCover(l),
+          ids: () => (ond.lists.find((x) => x.id === id) || { ids: [] }).ids,
+          more: () => listMenu(id)
+        });
+      }
+
+      function listMenu(id) {
+        const l = ond.lists.find((x) => x.id === id);
+        if (!l) return;
+        const sh = openSheet(sec, {
+          title: l.name,
+          body: group([
+            row({ lead: sqIcon("edit", "#0a84ff", 30), title: "Cambiar nombre", onClick: () => {
+              sh.close();
+              renameList(id);
+            } }),
+            row({ lead: sqIcon("trash", "#ff453a", 30), title: "Eliminar playlist", onClick: () => {
+              sh.close();
+              appAlert(sec, "Eliminar playlist", "Las canciones seguirán en tu biblioteca.", "Eliminar", () => {
+                ond.lists = ond.lists.filter((x) => x.id !== id);
+                ondSave();
+                nav.popAll();
+                refreshPages();
+              });
+            } })
+          ])
+        });
+      }
+
+      function renameList(id) {
+        const l = ond.lists.find((x) => x.id === id);
+        if (!l) return;
+        const input = inp({ value: l.name, maxlength: "40" });
+        openSheet(sec, {
+          title: "Cambiar nombre",
+          body: group([field("Nombre", input)]),
+          onDone: () => {
+            const n = input.value.trim();
+            if (!n) return false;
+            l.name = n;
+            ondSave();
+            refreshPages();
+            return true;
+          }
+        });
+      }
+
+      function newList(after) {
+        const input = inp({ placeholder: "Mi playlist", maxlength: "40" });
+        openSheet(sec, {
+          title: "Nueva playlist",
+          body: group([field("Nombre", input)]),
+          onDone: () => {
+            const n = input.value.trim();
+            if (!n) return false;
+            const l = { id: uid(), name: n, ids: [] };
+            ond.lists.push(l);
+            ondSave();
+            refreshPages();
+            if (typeof after === "function") after(l);
+            return true;
+          }
+        });
+        setTimeout(() => input.focus(), 380);
+      }
+
+      function addToList(s) {
+        const body = ond.lists.length
+          ? group(
+              ond.lists.map((l) =>
+                row({
+                  lead: h("span", { class: "mu-thumb sq" }, h("img", { src: listCover(l), alt: "" })),
+                  title: l.name,
+                  value: l.ids.includes(s.id) ? "✓" : "",
+                  onClick: () => {
+                    if (!l.ids.includes(s.id)) l.ids.push(s.id);
+                    ondSave();
+                    sh.close();
+                    refreshPages();
+                    B.showHud("music", "Agregada a " + l.name, "#2ee6a6");
+                  }
+                })
+              )
+            )
+          : emptyState("list", "Sin playlists", "Crea una para guardar esta canción.");
+        const sh = openSheet(sec, { title: "Agregar a playlist", body: [body, group([row({ lead: sqIcon("plus", "#2ee6a6", 30), title: "Nueva playlist", onClick: () => {
+          sh.close();
+          newList((l) => {
+            l.ids.push(s.id);
+            ondSave();
+            refreshPages();
+          });
+        } })])] });
+      }
+
+      function songMenu(s) {
+        const sh = openSheet(sec, {
+          title: s.title,
+          body: group([
+            row({ lead: sqIcon("next", "#0a84ff", 30), title: "Reproducir siguiente", onClick: () => {
+              sh.close();
+              queueNext(s.id, true);
+            } }),
+            row({ lead: sqIcon("list", "#5e5ce6", 30), title: "Agregar a la cola", onClick: () => {
+              sh.close();
+              queueNext(s.id, false);
+            } }),
+            row({ lead: sqIcon("plus", "#2ee6a6", 30), title: "Agregar a playlist…", onClick: () => {
+              sh.close();
+              addToList(s);
+            } }),
+            row({ lead: sqIcon(s.fav ? "heartFill" : "heart", "#ff375f", 30), title: s.fav ? "Quitar de favoritas" : "Marcar como favorita", onClick: () => {
+              s.fav = !s.fav;
+              ondSave();
+              sh.close();
+              refreshPages();
+              updateUI();
+            } }),
+            row({ lead: sqIcon("trash", "#ff453a", 30), title: "Eliminar de Ondas", onClick: () => {
+              sh.close();
+              appAlert(sec, "Eliminar canción", "Se quitará “" + s.title + "” de tu biblioteca en este navegador.", "Eliminar", () => removeSong(s.id));
+            } })
+          ])
+        });
+      }
+
+      function removeSong(id) {
+        const cur = curId();
+        ond.songs = ond.songs.filter((s) => s.id !== id);
+        ond.lists.forEach((l) => {
+          l.ids = l.ids.filter((x) => x !== id);
+        });
+        ond.order = ond.order.filter((x) => x !== id);
+        ond.base = ond.base.filter((x) => x !== id);
+        if (cur === id) {
+          audio.pause();
+          audio.removeAttribute("src");
+          ond.qi = -1;
+        } else ond.qi = cur ? ond.order.indexOf(cur) : -1;
+        B.idb.del("songs", "f:" + id).catch(() => {});
+        B.idb.del("songs", "cv:" + id).catch(() => {});
+        [ondUrls, ondCovers].forEach((m) => {
+          if (m[id]) {
+            URL.revokeObjectURL(m[id]);
+            delete m[id];
+          }
+        });
+        delete ondArt[id];
+        ondSave();
+        refreshPages();
+        updateUI();
+      }
+
+      function queueNext(id, next) {
+        if (ond.qi < 0) {
+          playList([id], id);
+          return;
+        }
+        ond.order = ond.order.filter((x, i) => x !== id || i === ond.qi);
+        ond.qi = ond.order.indexOf(curId());
+        if (next) ond.order.splice(ond.qi + 1, 0, id);
+        else ond.order.push(id);
+        ond.base = ond.order.slice();
+        B.showHud("music", next ? "Se reproducirá a continuación" : "Agregada a la cola", "#2ee6a6");
+        renderQueue();
+      }
+
+      async function addFiles(files) {
+        const okExt = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba|webm|mp4)$/i;
+        const list = Array.from(files).filter((f) => (f.type && f.type.startsWith("audio/")) || okExt.test(f.name));
+        if (!list.length) {
+          B.showHud("music", "Elige archivos de audio", "#ff453a");
+          return;
+        }
+        let n = 0;
+        for (const f of list) {
+          if (f.size > 250 * 1024 * 1024) {
+            B.showHud("music", "Archivo muy grande (máx. 250 MB)", "#ff453a");
+            continue;
+          }
+          const id = uid();
+          try {
+            await B.idb.put("songs", "f:" + id, f);
+          } catch (_) {
+            B.showHud("music", "No se pudo guardar el archivo", "#ff453a");
+            continue;
+          }
+          const tags = await ondTags(f);
+          const dur = await ondDuration(f);
+          let title = tags.TIT2 || f.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim();
+          let artist = tags.TPE1 || "";
+          if (!tags.TIT2 && !artist && title.includes(" - ")) {
+            const parts = title.split(" - ");
+            artist = parts.shift().trim();
+            title = parts.join(" - ").trim();
+          }
+          let hasCover = false;
+          if (tags.cover) {
+            try {
+              await B.idb.put("songs", "cv:" + id, tags.cover);
+              ondCovers[id] = URL.createObjectURL(tags.cover);
+              hasCover = true;
+            } catch (_) {}
+          }
+          ond.songs.push({ id, title: title || "Canción", artist: artist || "Artista desconocido", album: tags.TALB || "", dur, added: Date.now() + n, fav: false, cover: hasCover, size: f.size });
+          n++;
+          ondSave();
+          refreshPages();
+        }
+        if (n) B.showHud("music", n === 1 ? "Canción agregada" : n + " canciones agregadas", "#2ee6a6");
+      }
+
+      function openPicker() {
+        const input = h("input", { type: "file", accept: "audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac", multiple: true });
+        input.addEventListener("change", () => addFiles(input.files || []));
+        input.click();
+      }
+
+      const miniArt = h("img", { alt: "" });
+      const miniTitle = h("span", { class: "mu-mini-title", text: "No se reproduce" });
+      const miniPlay = h("button", { type: "button", class: "mu-mini-btn", html: svg("play", 22), "aria-label": "Reproducir", onclick: (e) => {
+        e.stopPropagation();
+        toggle();
+      } });
+      const miniNext = h("button", { type: "button", class: "mu-mini-btn", html: svg("next", 22), "aria-label": "Siguiente", onclick: (e) => {
+        e.stopPropagation();
+        step(1);
+      } });
+      const mini = h("div", { class: "mu-mini", onclick: () => ondCur() && full.classList.add("open") }, h("span", { class: "mu-mini-art" }, miniArt), miniTitle, miniPlay, miniNext);
+
+      const fArt = h("img", { alt: "" });
+      const fBg = h("div", { class: "mu-full-bg" });
+      const fTitle = h("div", { class: "mu-full-title" });
+      const fArtist = h("div", { class: "mu-full-artist" });
+      const fBar = progressBar("mu-full-bar");
+      const fCur = h("span", { text: "0:00" });
+      const fLeft = h("span", { text: "-0:00" });
+      const fPlay = h("button", { type: "button", class: "mu-ctl big", html: svg("play", 44), "aria-label": "Reproducir", onclick: () => toggle() });
+      const vol = progressBar("mu-vol");
+      const fHeart = h("button", { type: "button", class: "mu-mode", html: svg("heart", 22), "aria-label": "Favorita", onclick: () => {
+        const c = ondCur();
+        if (!c) return;
+        c.fav = !c.fav;
+        ondSave();
+        B.haptic(8);
+        refreshPages();
+        updateUI();
+      } });
+      const shuffleBtn = h("button", { type: "button", class: "mu-mode", html: svg("shuffle", 20), "aria-label": "Aleatorio", onclick: () => {
+        ond.shuffle = !ond.shuffle;
+        const c = curId();
+        if (c) {
+          ond.order = ond.shuffle ? [c].concat(ondShuffle(ond.base.filter((x) => x !== c))) : ond.base.slice();
+          ond.qi = ond.order.indexOf(c);
+        }
+        updateUI();
+        renderQueue();
+      } });
+      const repeatBtn = h("button", { type: "button", class: "mu-mode", html: svg("repeat", 20), "aria-label": "Repetir", onclick: () => {
+        ond.repeat = ond.repeat === "off" ? "all" : ond.repeat === "all" ? "one" : "off";
+        updateUI();
+      } });
+      const queueBtn = h("button", { type: "button", class: "mu-mode", html: svg("list", 22), "aria-label": "Cola", onclick: () => openQueue() });
+      const full = h(
+        "div",
+        { class: "mu-full on-full" },
+        fBg,
+        h("button", { type: "button", class: "mu-full-close", html: svg("down", 26), "aria-label": "Cerrar", onclick: () => full.classList.remove("open") }),
+        h("div", { class: "mu-full-art" }, fArt),
+        h("div", { class: "on-full-meta" }, h("div", { class: "mu-full-meta" }, fTitle, fArtist), fHeart),
+        fBar,
+        h("div", { class: "mu-full-times" }, fCur, fLeft),
+        h("div", { class: "mu-full-ctls" }, h("button", { type: "button", class: "mu-ctl", html: svg("prev", 34), "aria-label": "Anterior", onclick: () => step(-1) }), fPlay, h("button", { type: "button", class: "mu-ctl", html: svg("next", 34), "aria-label": "Siguiente", onclick: () => step(1) })),
+        h("div", { class: "mu-full-vol" }, h("span", { html: svg("speakerLow", 16) }), vol, h("span", { html: svg("speaker", 18) })),
+        h("div", { class: "mu-full-modes" }, shuffleBtn, repeatBtn, queueBtn)
+      );
+      dragBar(fBar, (v) => {
+        if (audio.duration) audio.currentTime = v * audio.duration;
+        fBar.set(v);
+      });
+      dragBar(vol, (v) => {
+        B.setVolume(v, false);
+        vol.set(v);
+      });
+
+      let queueSheet = null;
+      function renderQueue() {
+        if (!queueSheet) return;
+        const body = queueSheet.sheet.querySelector(".ap-sheet-body");
+        body.innerHTML = "";
+        const upcoming = ond.order.map((id, i) => ({ s: ondSong(id), i })).filter((x) => x.s);
+        body.appendChild(
+          group(
+            upcoming.map(({ s, i }) =>
+              row({ lead: thumb(s), title: s.title, sub: s.artist, cls: i === ond.qi ? "mu-current" : "", onClick: () => playAt(i) })
+            )
+          )
+        );
+      }
+
+      function openQueue() {
+        if (!ond.order.length) return;
+        queueSheet = openSheet(sec, { title: "A continuación", tall: true, body: h("div"), onClose: () => (queueSheet = null) });
+        renderQueue();
+      }
+
+      function updateUI() {
+        const s = ondCur();
+        const playing = !audio.paused;
+        miniPlay.innerHTML = svg(ond.loading ? "more" : playing ? "pause" : "play", 22);
+        fPlay.innerHTML = svg(playing ? "pause" : "play", 44);
+        mini.classList.toggle("active", Boolean(s));
+        full.classList.toggle("paused", !playing);
+        shuffleBtn.classList.toggle("on", ond.shuffle);
+        repeatBtn.classList.toggle("on", ond.repeat !== "off");
+        repeatBtn.classList.toggle("one", ond.repeat === "one");
+        repeatBtn.setAttribute("data-mode", ond.repeat === "one" ? "1" : "");
+        if (s) {
+          const art = ondArtOf(s);
+          miniArt.src = art;
+          miniTitle.textContent = ond.loading ? "Preparando “" + s.title + "”…" : s.title;
+          fArt.src = art;
+          fBg.style.backgroundImage = `url("${art}")`;
+          fTitle.textContent = s.title;
+          fArtist.textContent = s.artist;
+          fHeart.innerHTML = svg(s.fav ? "heartFill" : "heart", 22);
+          fHeart.classList.toggle("on", Boolean(s.fav));
+        }
+        vol.set(S.volume);
+        const sc = scrolls[tab];
+        if (sc && nav.depth() === 1) {
+          if (tab === "home") renderHome();
+          else if (tab === "lib") renderLibBody();
+        }
+        const top = nav.top();
+        if (nav.depth() > 1 && top && top._refresh) top._refresh();
+        renderQueue();
+      }
+
+      function timeUI() {
+        const d = audio.duration || 0;
+        const c = audio.currentTime || 0;
+        if (!fBar.classList.contains("dragging")) fBar.set(d ? c / d : 0);
+        fCur.textContent = fmtDuration(c);
+        fLeft.textContent = "-" + fmtDuration(Math.max(0, d - c));
+      }
+
+      async function playAt(i) {
+        const id = ond.order[i];
+        const s = ondSong(id);
+        if (!s) return;
+        ond.qi = i;
+        ond.loading = true;
+        audio.pause();
+        updateUI();
+        let url = "";
+        try {
+          url = await ondUrl(s);
+        } catch (_) {
+          url = "";
+        }
+        if (ondCur() !== s) return;
+        ond.loading = false;
+        if (!url) {
+          B.showHud("music", "No se encontró el archivo", "#ff453a");
+          updateUI();
+          return;
+        }
+        audio.src = url;
+        audio.volume = S.volume;
+        await audio.play().catch(() => {});
+        updateUI();
+        B.renderNowPlaying();
+      }
+
+      function playList(ids, startId, shuffle) {
+        ond.base = ids.filter((id) => ondSong(id));
+        if (shuffle !== undefined) ond.shuffle = Boolean(shuffle);
+        const start = shuffle ? ond.base[Math.floor(Math.random() * ond.base.length)] : startId;
+        ond.order = ond.shuffle ? [start].concat(ondShuffle(ond.base.filter((x) => x !== start))) : ond.base.slice();
+        playAt(Math.max(0, ond.order.indexOf(start)));
+      }
+
+      function toggle() {
+        if (ond.qi < 0) {
+          if (ond.songs.length) playList(ond.songs.map((s) => s.id), ond.songs[0].id);
+          return;
+        }
+        if (ond.loading) return;
+        if (audio.paused) audio.play().catch(() => {});
+        else audio.pause();
+      }
+
+      function step(d, auto) {
+        if (ond.qi < 0 || !ond.order.length) return;
+        if (d < 0 && audio.currentTime > 3) {
+          audio.currentTime = 0;
+          return;
+        }
+        let n = ond.qi + d;
+        if (n >= ond.order.length) {
+          if (ond.repeat === "all" || !auto) n = 0;
+          else {
+            audio.pause();
+            audio.currentTime = 0;
+            updateUI();
+            return;
+          }
+        }
+        if (n < 0) n = ond.order.length - 1;
+        playAt(n);
+      }
+
+      audio.addEventListener("play", updateUI);
+      audio.addEventListener("pause", updateUI);
+      audio.addEventListener("timeupdate", timeUI);
+      audio.addEventListener("loadedmetadata", timeUI);
+      audio.addEventListener("ended", () => {
+        if (ond.repeat === "one") {
+          audio.currentTime = 0;
+          audio.play().catch(() => {});
+        } else step(1, true);
+      });
+
+      B.registerMediaSource({
+        get: () => {
+          const s = ondCur();
+          return s && audio.getAttribute("src") ? { el: audio, title: s.title, artist: s.artist, cover: ondArtOf(s), next: () => step(1), prev: () => step(-1) } : null;
+        },
+        setVolume: (v) => {
+          audio.volume = v;
+          vol.set(v);
+        }
+      });
+
+      const tabs = tabbar(
+        [
+          { id: "home", icon: "home", label: "Inicio" },
+          { id: "search", icon: "search", label: "Buscar" },
+          { id: "lib", icon: "album", label: "Biblioteca" }
+        ],
+        (id) => {
+          tab = id;
+          nav.reset(views[id]);
+          if (id === "home") renderHome();
+          else if (id === "search") renderSearch();
+          else renderLib();
+        }
+      );
+      sec.append(mini, tabs.el, full);
+      API.ondas = {
+        tabs,
+        nav,
+        refresh: refreshPages,
+        play: () => {
+          if (!audio.paused) return;
+          toggle();
+        },
+        closeFull: () => full.classList.remove("open")
+      };
+      ondLoadCovers().then(() => {
+        if (nav.depth() === 1) {
+          if (tab === "home") renderHome();
+          else if (tab === "lib") renderLib();
+        }
+      });
+      tabs.select("home");
+    },
+    open() {
+      if (API.ondas) {
+        API.ondas.nav.popAll();
+        API.ondas.refresh();
+      }
+    }
+  });
 
   const SF_START_FAVS = [
     { title: "Wikipedia", url: "https://es.wikipedia.org/wiki/Wikipedia:Portada" },
@@ -6830,6 +7738,10 @@
     true
   );
 
+  function updateSettingsBadge() {
+    setBadge("settings", B.swPending ? B.swPending() : 0);
+  }
+
   function runTicks() {
     ticks.forEach((fn) => {
       try {
@@ -6844,11 +7756,13 @@
     updateMessagesBadge();
     updateMailBadge();
     updateCalWidget();
+    ticks.push(updateSettingsBadge);
     runTicks();
     setInterval(runTicks, 5000);
     refreshWeatherWidget();
     setInterval(refreshWeatherWidget, 30 * 60000);
     B.onPrefs(() => {
+      updateSettingsBadge();
       updateCalWidget();
       if (API.clock && B.currentUtil() === "clock") API.clock.renderPane(API.clock.tab);
     });

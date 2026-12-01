@@ -4339,7 +4339,7 @@
     const ncOpen = $("notifCenter").classList.contains("open");
     if (sys.focus || sys.screenOff) return;
     if (!ncOpen && prefs.notifBanners) showBanner(item);
-    if (prefs.notifSound) playTones([1318.5, 1760], 0.09, 0.18);
+    if (prefs.notifSound) playNotifSound();
     haptic([12, 60, 12]);
   }
 
@@ -4931,7 +4931,17 @@
     wifiAuto: {},
     roaming: false,
     btDevices: { airpods: true, watch: false },
-    settingsLight: false
+    settingsLight: false,
+    iosVersion: "26.4",
+    swState: "available",
+    swBytes: 0,
+    swPrepUntil: 0,
+    swLast: 0,
+    swAutoDownload: true,
+    swAutoInstall: true,
+    swAutoSec: true,
+    notifSoundId: "default",
+    customSounds: []
   };
 
   const WALLPAPERS = {
@@ -5058,7 +5068,8 @@
     }
   }
 
-  function stConfirm(title, msg, okLabel, onOk) {
+  function stConfirm(title, msg, okLabel, onOk, safe) {
+    $("stAlertOk").className = safe ? "primary" : "destructive";
     $("stAlertTitle").textContent = title;
     $("stAlertMsg").textContent = msg;
     $("stAlertOk").textContent = okLabel || "Aceptar";
@@ -5087,10 +5098,435 @@
     return navigator.onLine ? prefs.wifiNetwork : "Sin conexión";
   }
 
+  const idb = (() => {
+    let dbp = null;
+    function open() {
+      if (!window.indexedDB) return Promise.reject(new Error("idb"));
+      if (!dbp) {
+        dbp = new Promise((res, rej) => {
+          const rq = indexedDB.open("savetikito_ios", 1);
+          rq.onupgradeneeded = () => {
+            ["sounds", "songs"].forEach((n) => {
+              if (!rq.result.objectStoreNames.contains(n)) rq.result.createObjectStore(n);
+            });
+          };
+          rq.onsuccess = () => res(rq.result);
+          rq.onerror = () => rej(rq.error);
+        });
+      }
+      return dbp;
+    }
+    function tx(store, mode, fn) {
+      return open().then(
+        (db) =>
+          new Promise((res, rej) => {
+            const t = db.transaction(store, mode);
+            const rq = fn(t.objectStore(store));
+            t.oncomplete = () => res(rq ? rq.result : undefined);
+            t.onerror = () => rej(t.error);
+            t.onabort = () => rej(t.error);
+          })
+      );
+    }
+    return {
+      put: (s, k, v) => tx(s, "readwrite", (o) => o.put(v, k)),
+      get: (s, k) => tx(s, "readonly", (o) => o.get(k)),
+      del: (s, k) => tx(s, "readwrite", (o) => o.delete(k))
+    };
+  })();
+
+  const sndId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  const BUILTIN_SOUNDS = [
+    { id: "default", name: "Cristal", tones: [1318.5, 1760], step: 0.09, gain: 0.18 },
+    { id: "pulse", name: "Pulso", tones: [880, 880, 1174.7], step: 0.11, gain: 0.2 },
+    { id: "drop", name: "Gota", tones: [1568, 1046.5], step: 0.12, gain: 0.2 },
+    { id: "bell", name: "Campanilla", tones: [1046.5, 1318.5, 1568, 2093], step: 0.1, gain: 0.18 },
+    { id: "alert", name: "Alerta", tones: [740, 988, 740, 988], step: 0.1, gain: 0.2 },
+    { id: "chime", name: "Armonía", tones: [523.3, 659.3, 784, 1046.5], step: 0.14, gain: 0.2 }
+  ];
+  const soundUrls = {};
+  let soundAudio = null;
+
+  function soundName() {
+    const id = prefs.notifSoundId || "default";
+    const b = BUILTIN_SOUNDS.find((x) => x.id === id);
+    if (b) return b.name;
+    const c = prefs.customSounds.find((x) => "c:" + x.id === id);
+    return c ? c.name : "Cristal";
+  }
+
+  async function soundUrl(id) {
+    if (soundUrls[id]) return soundUrls[id];
+    const blob = await idb.get("sounds", id);
+    if (!blob) return "";
+    soundUrls[id] = URL.createObjectURL(blob);
+    return soundUrls[id];
+  }
+
+  function stopSoundAudio() {
+    if (soundAudio) {
+      soundAudio.pause();
+      soundAudio = null;
+    }
+  }
+
+  async function playSoundById(id) {
+    if (sys.silent) return;
+    const b = BUILTIN_SOUNDS.find((x) => x.id === id);
+    if (b) {
+      playTones(b.tones, b.step, b.gain);
+      return;
+    }
+    let url = "";
+    try {
+      url = await soundUrl(String(id).replace(/^c:/, ""));
+    } catch (_) {
+      url = "";
+    }
+    if (!url) {
+      playTones(BUILTIN_SOUNDS[0].tones, BUILTIN_SOUNDS[0].step, BUILTIN_SOUNDS[0].gain);
+      return;
+    }
+    stopSoundAudio();
+    const a = new Audio(url);
+    a.setAttribute("data-no-claim", "");
+    a.volume = Math.max(0.05, Math.min(1, sys.volume));
+    a.addEventListener("timeupdate", () => {
+      if (a.currentTime > 9) a.pause();
+    });
+    soundAudio = a;
+    a.play().catch(() => {});
+  }
+
+  function playNotifSound() {
+    playSoundById(prefs.notifSoundId || "default");
+  }
+
+  function audioDuration(blob) {
+    return new Promise((res) => {
+      const url = URL.createObjectURL(blob);
+      const a = new Audio();
+      const done = (d) => {
+        URL.revokeObjectURL(url);
+        res(Number.isFinite(d) ? d : 0);
+      };
+      a.preload = "metadata";
+      a.addEventListener("loadedmetadata", () => done(a.duration));
+      a.addEventListener("error", () => done(0));
+      setTimeout(() => done(0), 4000);
+      a.src = url;
+    });
+  }
+
+  function pickSoundFiles() {
+    const inp = document.createElement("input");
+    inp.type = "file";
+    inp.accept = "audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac,.opus";
+    inp.multiple = true;
+    inp.addEventListener("change", async () => {
+      const files = Array.from(inp.files || []);
+      const list = prefs.customSounds.slice();
+      let lastId = "";
+      for (const f of files) {
+        if (f.size > 25 * 1024 * 1024) {
+          showHud("info", "Archivo muy grande (máx. 25 MB)", "#ff453a");
+          continue;
+        }
+        const id = sndId();
+        try {
+          await idb.put("sounds", id, f);
+        } catch (_) {
+          showHud("info", "No se pudo guardar el sonido", "#ff453a");
+          continue;
+        }
+        const dur = await audioDuration(f);
+        list.push({ id, name: f.name.replace(/\.[^.]+$/, "").slice(0, 40) || "Sonido", size: f.size, dur });
+        lastId = id;
+      }
+      if (!lastId) return;
+      prefs.customSounds = list;
+      setPref("notifSoundId", "c:" + lastId);
+      refreshSettingsUI();
+      showHud("bell", "Sonido agregado", "#30d158");
+      playSoundById("c:" + lastId);
+    });
+    inp.click();
+  }
+
+  function deleteCustomSound(id) {
+    idb.del("sounds", id).catch(() => {});
+    if (soundUrls[id]) {
+      URL.revokeObjectURL(soundUrls[id]);
+      delete soundUrls[id];
+    }
+    prefs.customSounds = prefs.customSounds.filter((x) => x.id !== id);
+    if (prefs.notifSoundId === "c:" + id) prefs.notifSoundId = "default";
+    savePrefs();
+    refreshSettingsUI();
+  }
+
+  const SW_SIZE = 3.2 * 1024 * 1024 * 1024;
+  const SW_RATE = (150 * 1000 * 1000) / 8;
+  const SW_LOGO = "https://i.ibb.co/9mstVY0r/IMG-1e6066b5-9935-464b-9fd6-c2e418cc13a8.png";
+  const SW_DESC =
+    "iOS 27 presenta la nueva generación de Apple Intelligence y Siri AI, además de nuevas funciones para que los padres creen experiencias digitales seguras para los niños y mejoras que hacen que iOS sea más ágil y agradable de usar. Siri AI es una versión completamente nueva de Siri, más inteligente, con más conocimientos y más capaz. La nueva generación de Apple Intelligence también impulsa nuevas funciones en todas las apps que simplifican lo que haces cada día, como editar fotos, resumir correos y organizar tus tareas.";
+  let swRequesting = false;
+  let swFactor = 1;
+  let swLastTick = Date.now();
+  let swSaveN = 0;
+  let swInstalling = false;
+
+  function swPendingCount() {
+    return prefs.swState === "uptodate" ? 0 : 1;
+  }
+
+  function swLogoEl(cls) {
+    const w = document.createElement("span");
+    w.className = cls;
+    const img = document.createElement("img");
+    img.alt = "iOS 27";
+    img.decoding = "async";
+    img.referrerPolicy = "no-referrer";
+    img.addEventListener("error", () => {
+      img.remove();
+      w.classList.add("noimg");
+      w.textContent = "27";
+    });
+    img.src = SW_LOGO;
+    w.appendChild(img);
+    return w;
+  }
+
+  function swRemainingSec() {
+    return Math.max(0, (SW_SIZE - prefs.swBytes) / (SW_RATE * 0.97));
+  }
+
+  function swPct() {
+    if (prefs.swState === "downloading") return Math.min(100, (prefs.swBytes / SW_SIZE) * 100);
+    return prefs.swState === "preparing" || prefs.swState === "ready" ? 100 : 0;
+  }
+
+  function swSubText() {
+    const s = prefs.swState;
+    if (s === "available") return "3,2 GB";
+    if (s === "downloading") {
+      if (swRequesting) return "Solicitando actualización…";
+      if (!isNetworkAllowed()) return "Esperando conexión…";
+      const rem = swRemainingSec();
+      if (rem < 60) return "Menos de un minuto restante";
+      const m = Math.round(rem / 60);
+      return m === 1 ? "Alrededor de 1 minuto restante" : "Alrededor de " + m + " minutos restantes";
+    }
+    if (s === "preparing") return "Preparando actualización…";
+    if (s === "ready") return "Lista para instalar";
+    return "";
+  }
+
+  function swRefreshCard() {
+    const sub = document.querySelector(".sw-sub");
+    if (sub) sub.textContent = swSubText();
+    const bar = document.querySelector(".sw-bar i");
+    if (bar) bar.style.width = swPct() + "%";
+  }
+
+  function swChanged() {
+    refreshSettingsUI();
+  }
+
+  function swTick() {
+    const now = Date.now();
+    const dt = Math.min(120, (now - swLastTick) / 1000);
+    swLastTick = now;
+    if (prefs.swState === "installing" && !swInstalling) prefs.swState = "ready";
+    if (prefs.swState === "downloading" && !swRequesting && isNetworkAllowed()) {
+      swFactor = Math.max(0.85, Math.min(1.08, swFactor + (Math.random() - 0.5) * 0.06));
+      prefs.swBytes = Math.min(SW_SIZE, prefs.swBytes + dt * SW_RATE * swFactor);
+      if (prefs.swBytes >= SW_SIZE) {
+        prefs.swState = "preparing";
+        prefs.swPrepUntil = now + 7000;
+        savePrefs();
+        swChanged();
+        return;
+      }
+      swSaveN += 1;
+      if (swSaveN % 3 === 0) savePrefs();
+      swRefreshCard();
+      return;
+    }
+    if (prefs.swState === "preparing" && now >= prefs.swPrepUntil) {
+      prefs.swState = "ready";
+      savePrefs();
+      swChanged();
+      pushSystemNotification({ app: "settings", appName: "Ajustes", title: "iOS 27 está listo", text: "La actualización se descargó. Toca para instalarla." });
+      return;
+    }
+    if (prefs.swState === "downloading") swRefreshCard();
+  }
+
+  function swStartDownload() {
+    if (prefs.swState !== "available") return;
+    if (!isNetworkAllowed()) {
+      stConfirm("No se pudo descargar", "Conéctate a una red Wi‑Fi o celular para descargar iOS 27.", "Aceptar", null, true);
+      return;
+    }
+    prefs.swState = "downloading";
+    prefs.swBytes = 0;
+    swRequesting = true;
+    swLastTick = Date.now();
+    savePrefs();
+    refreshSettingsUI();
+    setTimeout(() => {
+      swRequesting = false;
+      swLastTick = Date.now();
+      swRefreshCard();
+    }, 2200);
+  }
+
+  function swInstallNow() {
+    if (prefs.swState !== "ready") return;
+    stConfirm("Instalar iOS 27", "Tu iPhone se reiniciará para completar la actualización.", "Instalar", swRunInstall, true);
+  }
+
+  function swInstallTonight() {
+    showHud("moon", "Se instalará esta noche", "#5e5ce6");
+  }
+
+  function swCheckNow() {
+    showHud("clock", "Comprobando…", "#0a84ff");
+    setTimeout(() => {
+      prefs.swLast = Date.now();
+      savePrefs();
+      showHud(ST_CHECK, "iOS está actualizado", "#30d158");
+      refreshSettingsUI();
+    }, 1400);
+  }
+
+  function swRunInstall() {
+    if (swInstalling) return;
+    swInstalling = true;
+    prefs.swState = "installing";
+    savePrefs();
+    if (utilOpenName) closeUtilApp();
+    setSystemOverlay(null);
+    const ov = document.createElement("div");
+    ov.className = "sw-boot";
+    const logo = swLogoEl("sw-boot-logo");
+    const bar = document.createElement("div");
+    bar.className = "sw-boot-bar";
+    const fill = document.createElement("i");
+    bar.appendChild(fill);
+    const txt = document.createElement("div");
+    txt.className = "sw-boot-txt";
+    txt.textContent = "Actualizando iOS 27";
+    ov.appendChild(logo);
+    ov.appendChild(bar);
+    ov.appendChild(txt);
+    $("iphoneScreen").appendChild(ov);
+    requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("on")));
+    const total = 34000;
+    const t0 = Date.now();
+    const iv = setInterval(() => {
+      const p = Math.min(1, (Date.now() - t0) / total);
+      fill.style.width = (p * 100).toFixed(1) + "%";
+      if (p < 1) return;
+      clearInterval(iv);
+      setTimeout(() => ov.classList.add("black"), 700);
+      setTimeout(() => ov.classList.add("logo-only"), 2400);
+      setTimeout(() => {
+        prefs.iosVersion = "27.0";
+        prefs.swState = "uptodate";
+        prefs.swLast = Date.now();
+        savePrefs();
+        swInstalling = false;
+        ov.classList.remove("on");
+        setTimeout(() => ov.remove(), 900);
+        setSystemOverlay("nc");
+        refreshSettingsUI();
+        setTimeout(() => {
+          showHud(ST_CHECK, "iOS 27 instalado", "#30d158");
+          pushSystemNotification({ app: "settings", appName: "Ajustes", title: "Bienvenido a iOS 27", text: "Tu iPhone se actualizó correctamente." });
+        }, 700);
+      }, 5200);
+    }, 250);
+  }
+
+  function buildSwCard() {
+    const d = document.createElement("div");
+    d.className = "sw-card";
+    const st = prefs.swState;
+    if (st === "uptodate") {
+      d.classList.add("ok");
+      d.appendChild(swLogoEl("sw-logo"));
+      const t = document.createElement("div");
+      t.className = "sw-ok-title";
+      t.textContent = "iOS 27";
+      const v = document.createElement("div");
+      v.className = "sw-ok-ver";
+      v.textContent = "Versión " + prefs.iosVersion;
+      const m = document.createElement("div");
+      m.className = "sw-ok-msg";
+      m.textContent = "Tu iPhone está actualizado.";
+      const l = document.createElement("div");
+      l.className = "sw-ok-last";
+      l.textContent = "Última comprobación: " + (prefs.swLast ? "hoy, " + formatClock(new Date(prefs.swLast)) : "ahora");
+      d.appendChild(t);
+      d.appendChild(v);
+      d.appendChild(m);
+      d.appendChild(l);
+      return d;
+    }
+    const head = document.createElement("div");
+    head.className = "sw-head";
+    head.appendChild(swLogoEl("sw-logo"));
+    const info = document.createElement("div");
+    info.className = "sw-info";
+    const nm = document.createElement("div");
+    nm.className = "sw-name";
+    nm.textContent = "iOS 27";
+    const sub = document.createElement("div");
+    sub.className = "sw-sub";
+    sub.textContent = swSubText();
+    info.appendChild(nm);
+    info.appendChild(sub);
+    if (st === "downloading" || st === "preparing" || st === "ready") {
+      const bar = document.createElement("div");
+      bar.className = "sw-bar";
+      const fill = document.createElement("i");
+      fill.style.width = swPct() + "%";
+      bar.appendChild(fill);
+      if (st === "ready") bar.classList.add("hide");
+      info.appendChild(bar);
+    }
+    head.appendChild(info);
+    d.appendChild(head);
+    const desc = document.createElement("p");
+    desc.className = "sw-desc";
+    desc.textContent = SW_DESC;
+    d.appendChild(desc);
+    const div = document.createElement("div");
+    div.className = "sw-div";
+    d.appendChild(div);
+    const learn = document.createElement("button");
+    learn.type = "button";
+    learn.className = "sw-learn";
+    learn.textContent = "Más información";
+    learn.addEventListener("click", () => stPush("swnotes"));
+    d.appendChild(learn);
+    return d;
+  }
+
   function getSettingsPages() {
     const focusLabel = sys.focus ? FOCUS_MODES[sys.focus].label : "No";
     const autoLockLabels = { 0: "Nunca", 30000: "30 segundos", 60000: "1 minuto", 300000: "5 minutos" };
     const st = storageInfo();
+    const swRows = [{ type: "swcard" }];
+    if (prefs.swState === "available") swRows.push({ type: "action", label: "Descargar e instalar", accent: true, bold: true, run: swStartDownload });
+    if (prefs.swState === "ready") {
+      swRows.push({ type: "action", label: "Instalar ahora", accent: true, bold: true, run: swInstallNow });
+      swRows.push({ type: "action", label: "Instalar esta noche", accent: true, run: swInstallTonight });
+    }
+    if (prefs.swState === "uptodate") swRows.push({ type: "action", label: "Buscar actualizaciones", accent: true, run: swCheckNow });
     return {
       root: {
         title: "Ajustes",
@@ -5110,7 +5546,7 @@
           },
           {
             rows: [
-              { label: "General", icon: "gear", color: "#8e8e93", type: "link", page: "general" },
+              { label: "General", icon: "gear", color: "#8e8e93", type: "link", page: "general", badge: swPendingCount },
               { label: "Accesibilidad", icon: "access", color: "#0a84ff", type: "link", page: "accessibility" },
               { label: "Centro de control", icon: "sliders", color: "#8e8e93", type: "link", page: "controlcenter" },
               { label: "Pantalla y brillo", icon: "sun", color: "#0a84ff", type: "link", page: "display" },
@@ -5233,12 +5669,103 @@
           }
         ]
       },
+      swupdate: {
+        title: "Actualización de software",
+        sections: [
+          {
+            rows: [
+              { label: "Actualizaciones automáticas", type: "link", page: "swauto", value: () => (prefs.swAutoDownload || prefs.swAutoInstall ? "Sí" : "No") },
+              { label: "Actualizaciones beta", type: "link", page: "swbeta", value: () => "No" }
+            ]
+          },
+          { rows: swRows, footerHtml: 'Al actualizar, aceptas los <span class="st-link">Términos y condiciones de iOS</span>.' }
+        ]
+      },
+      swauto: {
+        title: "Actualizaciones automáticas",
+        sections: [
+          {
+            rows: [
+              { label: "Descargar actualizaciones de iOS", ...sw(() => prefs.swAutoDownload, (v) => setPref("swAutoDownload", v)) },
+              { label: "Instalar actualizaciones de iOS", ...sw(() => prefs.swAutoInstall, (v) => setPref("swAutoInstall", v)) }
+            ],
+            footer: "El iPhone se actualizará automáticamente por la noche mientras se carga y está conectado a Wi‑Fi."
+          },
+          {
+            rows: [{ label: "Respuestas de seguridad y archivos del sistema", ...sw(() => prefs.swAutoSec, (v) => setPref("swAutoSec", v)) }],
+            footer: "Las mejoras de seguridad se instalan automáticamente sin esperar a una actualización completa."
+          }
+        ]
+      },
+      swbeta: {
+        title: "Actualizaciones beta",
+        sections: [
+          {
+            rows: [
+              { type: "choice", label: "No", selected: () => true, pick: () => {} },
+              { type: "choice", label: "Beta pública de iOS 27.1", selected: () => false, pick: () => showHud("info", "No disponible en la demo", "#8e8e93") }
+            ],
+            footer: "Los programas beta no están disponibles en esta demostración."
+          }
+        ]
+      },
+      swnotes: {
+        title: "Novedades de iOS 27",
+        sections: [
+          { rows: [{ type: "header", icon: "info", color: "#0a84ff", title: "iOS 27", desc: "Estas son algunas de las novedades principales de esta versión.", more: "" }] },
+          {
+            rows: [
+              { type: "info", label: "Siri AI", sub: "Una versión completamente nueva de Siri, más inteligente, con más conocimientos y más capaz.", value: () => "" },
+              { type: "info", label: "Apple Intelligence", sub: "Nuevas funciones en todas las apps para editar fotos, resumir correos y organizar tareas.", value: () => "" },
+              { type: "info", label: "Para familias", sub: "Herramientas para que los padres creen experiencias digitales seguras para los niños.", value: () => "" },
+              { type: "info", label: "Más ágil", sub: "Mejoras de respuesta y animaciones más fluidas en todo el sistema.", value: () => "" },
+              { type: "info", label: "Liquid Glass", sub: "Centro de control y notificaciones con el nuevo diseño de cristal.", value: () => "" },
+              { type: "info", label: "Sonidos propios", sub: "Elige tus propios archivos de audio como sonido de notificación.", value: () => "" }
+            ]
+          }
+        ]
+      },
+      notifsounds: {
+        title: "Sonido de notificación",
+        sections: [
+          {
+            header: "Sonidos de la demo",
+            rows: BUILTIN_SOUNDS.map((x) => ({
+              type: "choice",
+              label: x.name,
+              selected: () => (prefs.notifSoundId || "default") === x.id,
+              pick: () => {
+                setPref("notifSoundId", x.id);
+                playSoundById(x.id);
+              }
+            }))
+          },
+          {
+            header: "Mis sonidos",
+            rows: prefs.customSounds
+              .map((c) => ({
+                type: "choice",
+                label: c.name,
+                sub: formatBytes(c.size) + (c.dur ? " · " + formatDurationSec(c.dur) : ""),
+                selected: () => prefs.notifSoundId === "c:" + c.id,
+                pick: () => {
+                  setPref("notifSoundId", "c:" + c.id);
+                  playSoundById("c:" + c.id);
+                },
+                del: () => stConfirm("Eliminar sonido", "¿Quieres eliminar “" + c.name + "”?", "Eliminar", () => deleteCustomSound(c.id))
+              }))
+              .concat([{ type: "action", label: "Agregar sonido…", accent: true, run: pickSoundFiles }]),
+            footer: "Elige archivos de audio de tu dispositivo (MP3, M4A, WAV, OGG). Se guardan solo en este navegador y suenan hasta 9 segundos."
+          }
+        ]
+      },
       general: {
         title: "General",
         sections: [
           { rows: [{ type: "header", icon: "gear", color: "#8e8e93", title: "General", desc: "Administra la configuración general de tu iPhone, como la información del dispositivo, la fecha y hora y el restablecimiento.", more: "Más información…" }] },
           {
             rows: [
+              { label: "Actualización de software", icon: "gear", color: "#8e8e93", type: "link", page: "swupdate", badge: swPendingCount },
               { label: "Información", icon: "info", color: "#8e8e93", type: "link", page: "about" },
               { label: "Fecha y hora", icon: "clock", color: "#0a84ff", type: "link", page: "datetime" }
             ]
@@ -5252,7 +5779,7 @@
           {
             rows: [
               { type: "input", label: "Nombre", get: () => prefs.deviceName, set: (v) => setPref("deviceName", v.trim() || "iPhone") },
-              { type: "info", label: "Versión de iOS", value: () => "27.0" },
+              { type: "info", label: "Versión de iOS", value: () => prefs.iosVersion },
               { type: "info", label: "Modelo", value: () => "iPhone 14 Pro Max" },
               { type: "info", label: "Fotos y descargas", value: () => String(st.count) },
               { type: "info", label: "Espacio usado", value: () => formatBytes(st.bytes) },
@@ -5415,7 +5942,8 @@
           {
             rows: [
               { label: "Mostrar avisos", ...sw(() => prefs.notifBanners, (v) => setPref("notifBanners", v)) },
-              { label: "Sonido", ...sw(() => prefs.notifSound, (v) => setPref("notifSound", v)) }
+              { label: "Sonido", ...sw(() => prefs.notifSound, (v) => setPref("notifSound", v)) },
+              { label: "Sonido de notificación", type: "link", page: "notifsounds", value: soundName }
             ],
             footer: "Los avisos aparecen arriba aunque estés en otra app. Con Concentración activa no aparecen."
           },
@@ -5443,13 +5971,14 @@
             rows: [
               { label: "Modo silencio", ...sw(() => sys.silent, (v) => setSysKey("silent", v)) },
               { label: "Vibración", ...sw(() => prefs.haptics, (v) => setPref("haptics", v)) },
+              { label: "Sonido de notificación", type: "link", page: "notifsounds", value: soundName },
               {
                 type: "action",
                 label: "Probar tono",
                 accent: true,
                 run: () => {
                   if (sys.silent) showHud("bellSlash", "Modo silencio activado", "#ff3b30");
-                  playTones([1046.5, 1318.5, 1568, 2093], 0.12, 0.25);
+                  playNotifSound(true);
                 }
               }
             ]
@@ -5576,7 +6105,8 @@
       wifiAuto: {},
       roaming: false,
       btDevices: { airpods: true, watch: false },
-      settingsLight: false
+      settingsLight: false,
+      notifSoundId: "default"
     });
     Object.assign(sys, { airplane: false, wifi: true, cellular: true, bluetooth: true, vpn: false, hotspot: false, airdrop: "contacts", silent: false, focus: null });
     savePrefs();
@@ -5620,7 +6150,7 @@
   function buildStRow(r) {
     const row = document.createElement(r.type === "link" || r.type === "action" || r.type === "choice" ? "button" : "div");
     if (row.tagName === "BUTTON") row.type = "button";
-    row.className = "st-row";
+    row.className = "st-row" + (r.bold ? " bold" : "");
     if (r.icon) {
       row.classList.add("has-icon");
       row.appendChild(stIcon(r.icon, r.color, r.plainIcon));
@@ -5647,6 +6177,12 @@
         v.textContent = r.value();
         row.appendChild(v);
       }
+      if (r.badge && r.badge() > 0) {
+        const bd = document.createElement("span");
+        bd.className = "st-badge";
+        bd.textContent = String(r.badge());
+        row.appendChild(bd);
+      }
       row.insertAdjacentHTML("beforeend", CHEV);
       row.addEventListener("click", () => stPush(r.page));
     } else if (r.type === "info") {
@@ -5670,6 +6206,18 @@
       });
     } else if (r.type === "choice") {
       row.classList.add("tappable");
+      if (r.del) {
+        const dl = document.createElement("span");
+        dl.className = "st-del";
+        dl.setAttribute("role", "button");
+        dl.setAttribute("aria-label", "Eliminar");
+        dl.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>';
+        dl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          r.del();
+        });
+        row.insertBefore(dl, row.firstChild);
+      }
       if (r.selected()) {
         const c = document.createElement("span");
         c.className = "st-check";
@@ -5701,6 +6249,7 @@
   }
 
   function buildSpecialRow(r) {
+    if (r.type === "swcard") return buildSwCard();
     if (r.type === "header") {
       const d = document.createElement("div");
       d.className = "st-header-card";
@@ -5995,10 +6544,11 @@
         g.appendChild(special || buildStRow(r));
       });
       s.appendChild(g);
-      if (sec.footer) {
+      if (sec.footer || sec.footerHtml) {
         const f = document.createElement("div");
         f.className = "st-section-footer";
-        f.textContent = sec.footer;
+        if (sec.footerHtml) f.innerHTML = sec.footerHtml;
+        else f.textContent = sec.footer;
         s.appendChild(f);
       }
       body.appendChild(s);
@@ -6110,6 +6660,7 @@
     const phone = document.querySelector(".iphone-14-pro-max");
     ["pointerdown", "pointermove", "keydown", "wheel"].forEach((ev) => phone.addEventListener(ev, markActivity, { passive: true }));
     setInterval(checkAutoLock, 1000);
+    setInterval(swTick, 1000);
   }
 
   function initSystemFeatures() {
@@ -6338,6 +6889,9 @@
     markActivity,
     setScreenOff,
     isScreenOff: () => sys.screenOff,
-    renderTimer
+    renderTimer,
+    idb,
+    swPending: swPendingCount,
+    playNotifSound
   };
 })();
